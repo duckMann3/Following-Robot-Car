@@ -45,15 +45,17 @@
 ## 2. Constraints
 
 ### Hardware Constraints
-- **ADC0 Sample Sequencers 2 and 3** may **NOT** be used.
+- [ ] CN-01: **ADC0 Sample Sequencers 2 and 3** may **NOT** be used.  
 
 ### Timing Constraints
-- The system clock must operate between **16 MHz and 80 MHz**.
+- [ ] CN-02: The system clock must operate between **16 MHz and 80 MHz**.  
 
-### Safety Constraints
-- The robot must **stop immediately** if an object is closer than **10 cm**.
+### Safety Constraints  
+- [ ] CN-03: The robot must **stop immediately** if an object is closer than **10 cm**.  
+- [ ] CN-04: Disconnect external power supply from Launchpas VBUS pin when debugging or downloading code.  
+- [ ] CN-05: Maintain a safe distance from the wall (10cm).  
 
 ---
 
 ## AI Verification Summary
-- Verification Summary if used to validate requirements listed or put No AI used
+- No AI used for this step.
