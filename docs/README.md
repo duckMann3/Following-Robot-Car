@@ -37,9 +37,9 @@ docs/
 
 Contains:
 
--Functional requirements (clear and measurable)
--System constraints (timing, memory, hardware limits)
--AI verification summary
+- Functional requirements (clear and measurable)
+- System constraints (timing, memory, hardware limits)
+- AI verification summary
 This is equivalent to an industry System Requirements Specification (SRS).
 ---
 
