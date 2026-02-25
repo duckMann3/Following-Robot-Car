@@ -13,30 +13,31 @@
 - **Hardware Requirements:** The system must use hardware PWM for motor control & ADC in sharp IR sensor configuration for distance sensing.
 #### Checklist:
 *Initialization & General Requirements*
-- [ ] RQ-0: Battery pack with 6 AA batteries.
-- [ ] RQ-0: Interface 3 IR Sensors
-- [ ] RQ-0: Initialize PWM
-- [ ] RQ-0: Initialize ADC 
-- [ ] RQ-0: INITIAL STATE Robot starts in INACTIVE STATE (LED RED) & MOTORS OFF.
+- [ ] RQ-01: Battery pack with 6 AA batteries.
+- [ ] RQ-02: Interface 3 IR Sensors
+- [ ] RQ-03: Initialize PWM
+- [ ] RQ-04: Initialize ADC 
+- [ ] RQ-05: INITIAL STATE Robot starts in INACTIVE STATE (LED RED) & MOTORS OFF.
 * Switch Functions:
-- [ ] RQ-0: Switch 1 (PF4): Toggle Activate / Deactivate
-- [ ] RQ-0: Switch 2 (PF0): Toggle Mode (only when active)
-- [ ] RQ-0: Pressing Switch 2 while inactive has NO EFFECT
-- [ ] RQ-0: When activated, or when switching modes, the robot performs **10 consecutive sensor readings** before executing behavior.
+- [ ] RQ-06: Switch 1 (PF4): Toggle Activate / Deactivate
+- [ ] RQ-07: Switch 2 (PF0): Toggle Mode (only when active)
+- [ ] RQ-08: Pressing Switch 2 while inactive has NO EFFECT
+- [ ] RQ-09: When activated, or when switching modes, the robot performs **10 consecutive sensor readings** before executing behavior.
 *Mode 1 - Object Follower*
-- [ ] RQ-0: Maintain a fixed distane of 20 cm from object in front.
-- [ ] RQ-0: Move forward if object moves forward.
-- [ ] RQ-0: Move backward if object moves backward.
-- [ ] RQ-0: Turn left if object turns left, including forward & backwards.
-- [ ] RQ-0: Turn right if object turns right, including forward & backward.
-- [ ] RQ-0: Stop if object stops.
-- [ ] RQ-0: Stop if object is out of range.
-- [ ] RQ-0: Emergency Stop Condition: If an object is placed closer than 10 cm in front, the robot stops and transitions to inactive state (LED RED).
+- [ ] RQ-10: Maintain a fixed distane of 20 cm from object in front.
+- [ ] RQ-11: Move forward if object moves forward.
+- [ ] RQ-12: Move backward if object moves backward.
+- [ ] RQ-13: Turn left if object turns left, including forward & backwards.
+- [ ] RQ-14: Turn right if object turns right, including forward & backward.
+- [ ] RQ-15: Stop if object stops.
+- [ ] RQ-16: Stop if object is out of range.
+- [ ] RQ-17: Emergency Stop Condition: If an object is placed closer than 10 cm in front, the robot stops and transitions to INACTIVE STATE (LED RED).
 *Mode 2 - Wall Follower*
-- [ ] RQ-0: 
-- [ ] RQ-0: 
-- [ ] RQ-0: 
-- [ ] RQ-0: 
+- [ ] RQ-18: Follow a wall while maintaining a safe distance (10 cm). 
+- [ ] RQ-19: Detect whether a wall is closer on the left or right. 
+- [ ] RQ-20: Follow one wall (right wall). 
+- [ ] RQ-21: Does not touch any wall or obstacle. 
+- [ ] RQ-22: If an object is placed closer than 10 cm, the robot stops and transitions to INACTIVE STATE.
 ---
 
 ## 2. Constraints
