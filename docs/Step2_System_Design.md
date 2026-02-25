@@ -6,7 +6,7 @@
 Different GPIO pin assignments, different PWM module choices, different ADC choices.
 
 ### Software Feature Implementation Method
-FSM or polling(if-else check)
+FSM for state changing or polling(if-else check)
 
 ## Design Option B
 
