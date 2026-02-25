@@ -12,11 +12,15 @@ AI Policy:
 - AI may be used for verification and clarification of requirements and constraints only.
 - AI may NOT generate unverified requirements.
 - Students must review and validate all AI output.
+- 
+For each AI prompt, please provide the following log information:
+- AI Prompt + information you provide to AI tools
+- AI Response
+- Your decision and modification adopted
 
 ---
 
 ### AI Log – Step 1
-
 
 
 ---
