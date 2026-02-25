@@ -7,17 +7,10 @@
 ## 1. Requirements
 
 ### General Requirements
-- The robot shall start in an **inactive state**.
-
-### Mode 1 – Object Follower
-- The robot shall maintain approximately **20 cm** distance from an object in front.
-
-### Mode 2 – Wall Follower
-- The robot shall detect whether a wall is closer on the **left** or right side.
-
-### Hardware Requirements
-- The system shall use **hardware PWM** for motor control.
-
+- The robot shall start in an inactive state.
+- **Mode 1 - Object Follower:** The robot shall maintain approximately 20 cm distance from an object in front. The robot will move in relation to the object in front of it. It must also stop and turn on RED LED if object is less than 10 cm in front.
+- **Mode 2 - Wall Follower:** The robot shall detect whether a wall is closer on the left or the right.
+- **Hardware Requirements:** The system must use hardware PWM for motor control & ADC in sharp IR sensor configuration for distance sensing.
 ---
 
 ## 2. Constraints
