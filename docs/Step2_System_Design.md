@@ -2,9 +2,11 @@
 
 ## Design Option A
 
-### Hardware Plan
+### Hardware Plan:
+Different GPIO pin assignments, different PWM module choices, different ADC choices.
 
 ### Software Feature Implementation Method
+FSM or polling(if-else check)
 
 ## Design Option B
 
