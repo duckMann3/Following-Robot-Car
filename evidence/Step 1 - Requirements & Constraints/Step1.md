@@ -30,3 +30,13 @@
 sensors
 * Use three sharp IR sensors
 * Six AAA batteries
+
+# AI Usage Log
+| AI Log | Binh | Matthew | Monzer |
+| ------ | ---- | ----- | ------- | ------ |
+| Did you use AI?                     | No | No | No |
+| What AI Tool?                       | N/A | N/A | N/A |
+| What prompt(s) did you use?         | N/A | N/A | N/A | 
+| What was the output?                | N/A | N/A | N/A |
+| Did you accept the AI's suggestion? | N/A | N/A | N/A |
+| Why, or why not?                    | N/A | N/A | N/A |
