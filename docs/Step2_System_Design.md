@@ -12,6 +12,33 @@
 * Compare designs & select one based on trade-offs & constraints.
 * Complete Module Design & Assignment Table.
 
+## Modules
+*These are the names of the functions/modules that we think we will need in Project 2 design*
+- `ModuleTest.c`
+	- `LED_SW_Test(void)` 
+	- `UART_Test(void)` 
+	- `ADC_Test(void)` 
+	- `PWM_Test(void` 
+- `gpio.c`
+	- `PortE_Init(void)` 
+	- `PortD_Init(void)` 
+	- `PortF_Init(void)` 
+	- `PortF_Interrupt_Init(void)` 
+- `clock.c`
+	- `PLL_Init(void)` 
+- `uart.c`
+	- `UART0_Init(void)` 
+	- `UART0_OutCRLF(void)` 
+	- `UART0_InChar(void)` 
+	- `UART0_OutChar(uint8_t data)` 
+	- `UART0_OutString(uint8_t* ptr)` 
+- `pwm.c`
+	- `PWM_M1_Init(void)`
+- `adc.c`
+	- `ADC1_Init(void)` 
+	- `ADC1_Channel_Init(uint8_t channel)` 
+	- `ADC1_Sequencer_Init(uint8_t sequencer)` 
+
 ## General Hardware Pin Assignments
 Our general hardware design is to use ADC1 and Sequencer 2 (SS2), which are associated with the corresponding pins seen above. This is to avoid falling into the Hardware Constraints stated in Step 1 (e.g: you cannot use ADC0 sequencer 2 & 3). Also, part of the general pin assignment are the switches that are used to activate the Romi Chassis, as well as PWM Module 1.
 ### Sharp IR Sensors
