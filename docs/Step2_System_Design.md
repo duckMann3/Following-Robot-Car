@@ -16,6 +16,28 @@
 
 ### Hardware Plan:
 Different GPIO pin assignments, different PWM module choices, different ADC choices.
+- ***System Clock:*** 40 MHz
+- ***ADC:***
+	- **ADC Module:** ADC1
+	- ***Sample Sequencer:*** SS2 (multi-step sequencer)
+	- ***ADC Inputs & Pins:***
+		- **AIN0:** PE3 (SIS 3)
+		- **AIN1:** PE2 (SIS 2)
+		- **AIN2:** PE1 (SIS 0)
+	- ***Trigger Mode: GPTM Timer Trigger:***
+		- Fixed control period for repeated sampling
+		- **Timer0A:** PB6
+	- ***Sampling Rate:*** 125 ksps
+- ***PWM:***
+	- ***PWM Block:*** Module 1, Generator 0 & 1
+	- **M1PWM0:** PD0
+	- **M1PWM1:** PD1
+	- ***Frequency:*** 10-20 kHz (pick a range during testing)
+	- ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster than the other). This must be tested.
+		- Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.
+- ***Power Board:***
+	- DIR Left: PC0
+	- DIR Right: PC1
 
 ### Software Feature Implementation Method
 FSM or polling(if-else check)
