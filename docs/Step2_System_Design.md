@@ -99,12 +99,48 @@ Different GPIO pin assignments, different PWM module choices, different ADC choi
 	4. Update duty cycles for PD0/PD1 and direction pins (adjust for desired movement)
 
 ## Design Option B
-
+Our plan for solution B is to demonstrate different hardware architecture and to test how our design can be improved with other configuration for ADC and PWM. This design is riskier because of more pin muxing and interrupts. We will be using SS3 too, which could lead to staggered sensor updates. 
 ### Hardware Plan
-
-### Software Feature Implementation Method
-
-## Selected Design
+*Different GPIO pin assignments, different PWM module choices, different ADC choices.*
+- ***System Clock:*** 40 MHz
+- ***ADC:***
+	- **ADC Module:** ADC1
+	- ***Sample Sequencer:*** SS3 (single-step sequencer)
+	- ***ADC Inputs & Pins:***
+		- **AIN0:** PE3 (SIS 3)
+		- **AIN1:** PE2 (SIS 2)
+		- **AIN2:** PE1 (SIS 0)
+	- ***Trigger Mode: Software Triggered:***
+		- Loop Iteration 1: SS3 samples AIN0
+		- Loop Iteration 2: SS3 samples AIN1
+		- Loop Iteration 3: SS3 samples AIN2
+	- ***Sampling Rate:*** 125 ksps
+- ***PWM:***
+	- ***PWM Block:*** Module 1, Generator 1
+	- **M0PWM2:** PB4
+	- **M0PWM3:** PB5
+	- ***Frequency:*** 10-20 kHz (pick a range during testing)
+	- ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster tahn the other). This must be tested.
+		- Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.
+- ***Power Board:***
+	- DIR Left: PA6
+	- DIR Right: PA7
+- ***Motor Encoder:***
+	- Use both Quadrature Encoder Interface (QEI) Modules:
+		- ELA: PD6
+		- ELB: PD7
+		- ERA: PC5
+		- ERB: PC6
+### Software Implementation Method - Polling
+- "If-Statement" behavior:
+	- Poll or trigger ADC sdample
+	- Update whichever sensor reading is available
+	- If Mode 1: Apply object-follow decisions
+	- If Mode 2: Apply wall-follow decisions
+	- Update PWM +DIR pins
+- Encoders may still use interrupts, but our main decision logic is polling-driven.
+## Selected Design - Option A
+Option A is selected because it provides deterministic sensing and control timing using a Timer-triggered ADC1 SS2 design. This creates stable, repeatable update intervals t hat are suited for a closed-loop/FSM design. Ideally, timing would reduce triggers and cause less oscillation in follower behavior. Option A also doesn't use added design, like introducing QEI complexity, though we would like to experiment with that on top of trying SS3, or other sampling rates to improve read accuracy. Option B remains an alternative, which we might incorporate elements of, such as Software-Triggered ADC for simplicity.
 
 ## Module Design & Assignment Table
 - `ModuleTest.c`
