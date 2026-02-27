@@ -107,7 +107,29 @@ Different GPIO pin assignments, different PWM module choices, different ADC choi
 ## Selected Design
 
 ## Module Design & Assignment Table
-
+- `ModuleTest.c`
+	- `LED_SW_Test(void)` 
+	- `UART_Test(void)` 
+	- `ADC_Test(void)` 
+	- `PWM_Test(void` 
+- `gpio.c`
+	- `PortE_Init(void)` 
+	- `PortD_Init(void)` 
+	- `PortF_Init(void)` 
+	- `PortF_Interrupt_Init(void)` 
+- `clock.c`
+	- `PLL_Init(void)` 
+- `uart.c`
+	- `UART0_Init(void)` 
+	- `UART0_OutCRLF(void)` 
+	- `UART0_InChar(void)` 
+	- `UART0_OutChar(uint8_t data)` 
+	- `UART0_OutString(uint8_t* ptr)` 
+- `pwm.c`
+- `adc.c`
+	- `ADC1_Init(void)` 
+	- `ADC1_Channel_Init(uint8_t channel)` 
+	- `ADC1_Sequencer_Init(uint8_t sequencer)` 
 
 | Module Name                                                                                           | Responsibility                                                   | Purpose                                                                                                                                | Assigned Team Member |
 | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
