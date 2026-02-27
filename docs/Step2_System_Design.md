@@ -108,9 +108,11 @@ Different GPIO pin assignments, different PWM module choices, different ADC choi
 
 ## Module Design & Assignment Table
 
-| Module Name | Responsibility | Assigned Team Member |
-|-------------|---------------|----------------------|
-|             |               |                      |
-|             |               |                      |
-|             |               |                      |
-|             |               |                      |
+
+| Module Name                                                                                           | Responsibility                                                   | Purpose                                                                                                                                | Assigned Team Member |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `UART0_Init(void)`                                                                                    | Write the init functions for UART Output                         | We are using serial out to test ADC values read by Sharp IR Sensor (will be used in `ModuleTests.c`).                                  | Jonathan             |
+| `UART0_Init(void)` <br>`UART0_OutCRLF(void)` <br>`UART0_InChar(void)` 	`UART0_OutChar(uint8_t data)`  | Write the rest of the function for UART Output                   | This will be used to config serial output (NOTE: Change Baud Rate Calculation since 16 MHz will note be used).                         | Jonathan             |
+| `PortD_Init(void)` <br>`PWM_M1_Init(void)`                                                            | Initialize Port D first, then write the PWM Module Init function | Use PWM to control speed of Romi Chassis motors. Write extra helper functions if necessary (i.e: test function to measure PWM signal). | Jonathan             |
+| `PortF_Init(void)` <br>`PortF_Interrupt_Init(void)`                                                   | Initialize Port F for Switch & On-board LEDs                     | Use LEDs for debugging and to indicate the state of our design.                                                                        | David                |
+| `ADC1_Init(void)`<br>`ADC1_Channel_Init(uint8_t channel)`<br>`ADC1_Sequencer_Init(uint8_t sequencer)` | Write the ADC Modules to initialized ADC1 and SS2                | For Sharp IR Sensor. Write this to test out Sharp IR sensor first.                                                                     | David                |
