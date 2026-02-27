@@ -12,6 +12,30 @@
 * Compare designs & select one based on trade-offs & constraints.
 * Complete Module Design & Assignment Table.
 
+## General Hardware Pin Assignments
+Our general hardware design is to use ADC1 and Sequencer 2 (SS2), which are associated with the corresponding pins seen above. This is to avoid falling into the Hardware Constraints stated in Step 1 (e.g: you cannot use ADC0 sequencer 2 & 3). Also, part of the general pin assignment are the switches that are used to activate the Romi Chassis, as well as PWM Module 1.
+### Sharp IR Sensors
+ADC1, Sequencer 2 (SS2): 
+- **AIN0:** PE3 (SIS 3)
+- **AIN1:** PE2 (SIS 2)
+- **AIN2:** PE1 (SIS 0)
+### On-Board Components
+- ***Switch:***
+	- **Switch 1:** PF4
+	- **Switch 2:** PF0
+- ***LEDs:***
+	- Green: PF3
+	- Blue: PF2
+	- Red: PF1
+### Romi-Chassis
+- ***Power Board:***
+	- PWM Pin: PWM Module 1
+		- PWM Left: PD0 (Generator 0)
+		- PWM Right: PD1 (Generator 1)
+	- Direction Pin:
+		- DIR Left: PC0
+		- DIR Right: PC1
+
 ## Design Option A
 
 ### Hardware Plan:
