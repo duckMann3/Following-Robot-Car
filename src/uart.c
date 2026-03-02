@@ -30,8 +30,8 @@ void UART0_Init(void) {
    * Change this code to consider 40 MHz sytem clock and 115200 baud rate
    */
   UART0_CTL_R = 0;      // Disable UART
-  UART0_IBRD_R = 17;    // IBRDG = int(System Clock / (HSE * Baud Rate))
-  UART0_FBRD_R = 23;    // FBRD = int(Fractional * 64 + 0.5)
+  UART0_IBRD_R = 21;    // IBRDG = int(System Clock / (HSE * Baud Rate))
+  UART0_FBRD_R = 45;    // FBRD = int(Fractional * 64 + 0.5)
 
   UART0_LCRH_R = UART_LCRH_WLEN_8|UART_LCRH_FEN;   
 

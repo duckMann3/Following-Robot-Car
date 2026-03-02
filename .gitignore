@@ -18,8 +18,9 @@
 # =========================
 # Keil uVision
 # =========================
-Objects/
-Listings/
+*Objects/
+*Listings/
+*RTE/
 *.uvoptx
 *.uvguix*
 *.uvgui.*

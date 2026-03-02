@@ -12,34 +12,54 @@
 #include <stdint.h>
 #include "pwm.h"
 
-//=========================================
-//        PORTD REGISTER MASKS & VALUES 
-//=========================================
-void PortD_Init(void) {
-    /* PortD Initialization for PWM Modules
-    Module 1
-    - PD0: M1PWM0 (output)
-    - PD1: M1PWM1 (output)
-    */
-	
-	SYSCTL_RCGCPWM |= PWM_ENABLE_PWM1EN; // activate PWM1
-	
+void PortD_Init() {
 	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R3; // activate Port D clock
 	while ((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R3) != SYSCTL_RCGCGPIO_R3); // wait for the clock to be ready
-  GPIO_PORTD_AFSEL_R PD0_PD1_EN; // enable alternative function on PD0 & PD1
+
+	GPIO_PORTD_DR8R_R |= PD0_PD1_EN; // enable 8 mA drive on PD1, PD0
+
+	GPIO_PORTD_DEN_R |= PD0_PD1_EN; // enable digital I/O on PD1, PD0
+	GPIO_PORTD_DIR_R  |= PD0_PD1_EN; // set PD1, PD0 as output
+
+	GPIO_PORTD_AMSEL_R &= ~PD0_PD1_EN; // disable analog functionality on PB6	
+
+	GPIO_PORTD_AFSEL_R |= PD0_PD1_EN; // enable alternative function on PD0 & PD1
+
 	GPIO_PORTD_PCTL_R &= ~GPIO_PORTD_AFSEL_VALUE; // configure PD0 as PWM1
 	GPIO_PORTD_PCTL_R |= (GPIO_PCTL_PD0_M1PWM0 | GPIO_PCTL_PD1_M1PWM1); // enable M1PWM0 & M1PWM1
-  GPIO_PORTD_AMSEL_R &= PD0_PD1_EN; // disable analog functionality on PB6	
-	GPIO_PORTD_DEN_R |= PD0_PD1_EN; // enable digital I/O on PD1, PD0
-	GPIO_PORTD_DR8R_R |= PD0_PD1_EN; // enable 8 mA drive on PD1, PD0
+
+}
+
+void PWM_M1_Init(void) {
+    /* PortD Initialization for PWM Modules
+    Module 1
+    - PD0: M1PWM0 (output) (Generator 0)
+    - PD1: M1PWM1 (output) (Generator 1)
+    */
 	
-	SYSCTL_RCC_R &= ~SYSCTL_RCC_USEPWMDIV; // do not use PWM divider, PWM Clock = System Clock = 16Mhz
-	PWM1_CTL_R = 0 // 4) reloading down-counting mode
+	SYSCTL_RCGCPWM_R |= PWM_ENABLE_PWM1EN; // activate PWM1
+	
+	SYSCTL_RCC_R |= SYSCTL_RCC_USEPWMDIV; // use PWM divider, PWM Clock = 40MHz / 16 = 2.5MHz
+	SYSCTL_RCC_R &= ~(0x7 << 17); // clear PWM divider field
+	SYSCTL_RCC_R |= (0x5 << 17); // set PWM divider to 16
+
+	// Disable PWM generators before configuration
+	PWM1_CTL_R = 0; 
 	
 	PWM1_0_GENA_R = PWM_1_GENA_ACTCMPAD_ONE | PWM_1_GENA_ACTCMPAD_ZERO; // PD0: low on LOAD, high on CMPA down
 	PWM1_0_GENB_R = PWM_1_GENB_ACTCMPBD_ONE | PWM_1_GENA_ACTCMPAD_ZERO; // PD1: low on LOAD, high on CMPA down
-	PWM1_0_LOAD_R = PERIOD - 1;
+
+	PWM1_0_LOAD_R = LOAD - 1;
+	PWM1_0_CMPA_R = CMPA_DUTY_CYCLE - 1; // 50% duty cycle
 	
-	PWM0_CTL_R |= PWM_ENABLE_PWM1EN; // start PWM1
+	PWM1_CTL_R |= PWM_ENABLE_PWM1EN; 	// start PWM1
+
+	PWM1_ENABLE_R |= (PWM_ENABLE_PWM0EN | PWM_ENABLE_PWM1EN); // enable M1PWM0 & M1PWM1 outputs
 }
 
+void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle) {
+	if (duty_cycle > LOAD) {
+		duty_cycle = LOAD; // Cap duty cycle to maximum load value
+	}
+	PWM1_0_CMPA_R = duty_cycle - 1; // Update CMPA for Generator 0 (PD0)
+}

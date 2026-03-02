@@ -13,14 +13,108 @@
 // project module header files. 
 
 // function prototypes
+#include<stdio.h>
+#include <stdint.h>
+#include "tm4c123gh6pm.h"
+#include "gpio.h"
+#include "uart.h"
+#include "clock.h"
+#include "timers.h"
+#include "pwm.h"
+
+#define RED   0x02
+#define BLUE  0x04 
+#define GREEN 0x08
+
+#define MAX_STR_LEN 50
+
+extern void DisableInterrupts(void);
+extern void EnableInterrupts(void);
+extern void WaitForInterrupt(void);
+
+uint8_t str[MAX_STR_LEN];
+
+// Test Functions (Transfer & Modify in ModuleTests.c)
+void LED_State_Control(void);
+void LED_State_Output(void);
+void PWM_Duty_Cycle_Control(void);
+
 void System_Init(void);
+volatile FOLLOWER_STATES follower_states = INACTIVE;
 
 int main(void){	
+
   System_Init();
 	
   while(1){
+    // LED_State_Control();
   }
 }
 
 void System_Init(void) {
+  DisableInterrupts();
+  // PLL_Init();                      // Initialize PLL to 16 MHz
+  // UART0_Init(); 
+  // PortF_Init();
+  // Activate_SW_Intrpt();
+  PortD_Init();
+  PWM_M1_Init();
+  EnableInterrupts();
+}
+
+void LED_State_Control(void) {
+    Busy_Wait_Delay();
+    switch(follower_states) {
+      case INACTIVE:
+        PF1 |= RED;
+        PF2 &= ~BLUE;
+        PF3 &= ~GREEN;
+        break;
+      case ACTIVE_MODE_1:
+        PF1 &= ~RED;
+        PF2 |= BLUE;
+        PF3 &= ~GREEN;
+        break;
+      case ACTIVE_MODE_2:
+        PF1 &= ~RED;
+        PF2 &= ~BLUE;
+        PF3 |= GREEN;
+        break;
+    }
+}
+
+void LED_State_Output(void) {
+  switch(follower_states) {
+      case INACTIVE:
+        sprintf((char*)str, "The current state is INACTIVE\n\r");
+        break;
+      case ACTIVE_MODE_1:
+        sprintf((char*)str, "The current state is MODE 1\n\r");
+        break;
+      case ACTIVE_MODE_2:
+        sprintf((char*)str, "The current state is MODE 2\n\r");
+        break;
+  }
+  UART0_OutString(str);
+}
+
+void GPIOPortF_Handler(void) {
+  Simple_Btn_Debounce();
+  if(GPIO_PORTF_RIS_R & SW1_MASK) {
+    if(follower_states == INACTIVE) {
+      follower_states = ACTIVE_MODE_1;
+    } else {
+      follower_states = INACTIVE;
+    }
+  }
+
+  if(GPIO_PORTF_RIS_R & SW2_MASK) {
+    if(follower_states == ACTIVE_MODE_1) {
+      follower_states = ACTIVE_MODE_2;
+    } else if(follower_states == ACTIVE_MODE_2) {
+      follower_states = ACTIVE_MODE_1;
+    }
+  } 
+  LED_State_Output();
+  GPIO_PORTF_ICR_R |= (SW1_MASK | SW2_MASK);         // PORTF: Acknowledge Interrupt Flag
 }

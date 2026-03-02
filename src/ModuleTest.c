@@ -14,10 +14,13 @@
 // project module header files. 
 // Example:
 // #include module1_driver.h
+#include "gpio.h"
 
 // preprocessor directives for module name
 // Example:
 // #define MODULE_1_TEST
+
+
 
 // functions prototypes
 void System_Init(void);

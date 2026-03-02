@@ -8,12 +8,13 @@
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 
+#include <stdint.h>
 #include "gpio.h"
+#include "timers.h"
 #include "tm4c123gh6pm.h"
-//=========================================
-//        PORTF REGISTER MASKS & VALUES 
-//=========================================
-#define GPIO_PORTF_UNLOCK      0x4C4F434B
+//=====================================================
+//        SWITCH & LEDS: PORTF REGISTER MASKS & VALUES 
+//=====================================================
 /* PortF Pin Mask (PF4-0):
  * 00GFE_DCBA
  * 7654_3210
@@ -24,20 +25,19 @@
  * Input Switch (PF4 & 0): 0x11 
  * Output LEDs  (PF3-1):   0x0E
  */
+#define GPIO_PORTF_UNLOCK      0x4C4F434B
 #define GPIO_PORTF_PIN_EN       0x1F
 #define GPIO_PORTF_SWITCH_PINS  0x11
 #define GPIO_PORTF_LED_PINS     0x0E
 #define GPIO_PORTF_CLR_PCTL     0x000FFFFF
 
-
-
 void PortF_Init(void) {
     /* PortF Initialization for Switch 1, Switch 2, & RGB LEDs
-    - SW1: PF4       (input)
-    - SW2: PF0       (input)
-    - RED LED: PF1   (output)
-    - BLUE LED: PF2  (output)
-    - GREEN LED: PF3 (output)
+        - SW1: PF4       (input)
+        - SW2: PF0       (input)
+        - RED LED: PF1   (output)
+        - BLUE LED: PF2  (output)
+        - GREEN LED: PF3 (output)
     */
     SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R5;
     while((SYSCTL_RCGCGPIO_R&SYSCTL_RCGCGPIO_R5) != SYSCTL_RCGCGPIO_R5) {}
@@ -55,8 +55,48 @@ void PortF_Init(void) {
     GPIO_PORTF_DEN_R   |=  GPIO_PORTF_PIN_EN;       // Enable digital I/O on PF4-0
 }
 
-// PC4 and PC5 control the directions of the two motors PC4: L/DIR, PC5: R/DIR
+//=========================================================
+//        SWITCH INTERRUPT: PORTF REGISTER MASKS & VALUES 
+//=========================================================
+
+#define SW1_INTERRUPT_MASK_BITS 0xFF00FFFF   
+#define PORTF_INTERRUPT_IRQ  (1U << 30)      // IRQ number for PortF is 30
+#define SW1_INTERRUPT_PRIORITY_2  0x00A00000 // Priority 2
+
+#define SW2_INTERRUPT_MASK_BITS 0x00FFFFFF
+#define SW2_INTERRUPT_PRIORITY_3  0x00C00000 // Priority 3
+
+void Activate_SW_Intrpt(void) {
+    /* PortF Interrupt Initialization for SW1
+        - SW1: PF4 (falling edge)
+        - SW2: PF0 (falling edge)
+     */
+    // Configure GPIO PortF interrupt for PF4 & PF0 (SW1 & SW2):
+    GPIO_PORTF_IS_R  &= ~(SW1_MASK | SW2_MASK);          // Port Edge-sensitive
+    GPIO_PORTF_IBE_R &= ~(SW1_MASK | SW2_MASK);          // Not both edges
+    GPIO_PORTF_IEV_R &= ~(SW1_MASK | SW2_MASK);          // Falling edge event
+    GPIO_PORTF_ICR_R |=  (SW1_MASK | SW2_MASK);          // Clear interrupt
+    GPIO_PORTF_IM_R  |=  (SW1_MASK | SW2_MASK);          // Arm interrupt
+
+    // Configure GPIO PortF interrupt in NVIC:
+    NVIC_PRI7_R = (NVIC_PRI7_R & SW1_INTERRUPT_MASK_BITS) | SW1_INTERRUPT_PRIORITY_2; // Priority 2
+    NVIC_EN0_R |= PORTF_INTERRUPT_IRQ;        // Enable IRQ 30 in NVIC
+
+    NVIC_PRI7_R = (NVIC_PRI7_R & SW2_INTERRUPT_MASK_BITS) | SW2_INTERRUPT_PRIORITY_3; // Priority 3
+    NVIC_EN0_R |= PORTF_INTERRUPT_IRQ;        // Enable IRQ 30 in NVIC
+}
+
+//=================================================================
+//        POWER BOARD DIRECTION: PORTC REGISTER MASKS & VALUES 
+//=================================================================
+#define PC4_PC5_EN 0x20
+#define GPIO_PORTC_PCTL_VALUE 0x00FF0000
+
 void PortC_Init(void) {
+    /* PortC Initialization for Motor Direction Control
+        - PC4: Left/DIR (output)
+        - PC5: Right/DIR (output)
+     */ 
 	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R2; // activate Port C clock
 	while ((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R2) != SYSCTL_RCGCGPIO_R5){} // wait for the clock to be ready 
 	
