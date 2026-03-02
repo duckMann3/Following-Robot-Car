@@ -15,6 +15,10 @@
 
 void Busy_Wait_Delay(void);
 
+//=========================================================
+//        SWITCH DEBOUNCE: PORTF REGISTER MASKS & VALUES 
+//=========================================================
+#define SIMPLE_DEBOUNCE_GEN_DELAY 800000
 void Simple_Btn_Debounce(void);
 
 #endif

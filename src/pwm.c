@@ -8,8 +8,8 @@
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 
-#include "tm4c123gh6pm.h"
 #include <stdint.h>
+#include "tm4c123gh6pm.h"
 #include "pwm.h"
 
 void PortD_Init() {
@@ -41,7 +41,7 @@ void PWM_M1_Init(void) {
 	
 	SYSCTL_RCC_R |= SYSCTL_RCC_USEPWMDIV; // use PWM divider, PWM Clock = 40MHz / 16 = 2.5MHz
 	SYSCTL_RCC_R &= ~(0x7 << 17); // clear PWM divider field
-	SYSCTL_RCC_R |= (0x5 << 17); // set PWM divider to 16
+	SYSCTL_RCC_R |=  (0x5 << 17); // set PWM divider to 16
 
 	// Disable PWM generators before configuration
 	PWM1_CTL_R = 0; 

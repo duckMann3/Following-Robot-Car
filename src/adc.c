@@ -9,34 +9,37 @@
 // Team members: David Ca, Jonathan Fuentes
 
 #include "adc.h"
-//=========================================
-//        PORTE REGISTER MASKS & VALUES 
-//=========================================
 
-void ADC0_Potentiometer_Seq3_Ch0(void) {
+void PortE_Init(void) {
+	/* PortE Initialization for ADC1 SS2, Channels 0, 1, 2, 3 (PE3-0)
+		- AIN0: PE3 (ADC1 Channel 0)
+		- AIN1: PE2 (ADC1 Channel 1)
+		- AIN2: PE1 (ADC1 Channel 2) 
+	 */
 	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R4; // activate clock for Port E
     while((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R4) == 0) {} // wait for clock to be ready   
-	// Basic GPIO Init:
-	GPIO_PORTE_DIR_R   &= ~PORTE3;    // Make PE4 Input
-	GPIO_PORTE_AFSEL_R |=  PORTE3;   // Enable Alternate Function
-	GPIO_PORTE_DEN_R   &= ~PORTE3;   // Disable Digital I/O
-	GPIO_PORTE_AMSEL_R |=  PORTE3;   // Enable Analog Function
-	// ADC Init:
-	// SYSCTL_RCGCADC_R    |= 0x01;      // ADC0
+
+	GPIO_PORTE_DIR_R   &= ~GPIO_PORTE_PIN3_EN;    // Make PE4 Input
+	GPIO_PORTE_AFSEL_R |=  GPIO_PORTE_PIN3_EN;   // Enable Alternate Function
+	GPIO_PORTE_DEN_R   &= ~GPIO_PORTE_PIN3_EN;   // Disable Digital I/O
+	GPIO_PORTE_AMSEL_R |=  GPIO_PORTE_PIN3_EN;   // Enable Analog Function
+}
+
+void ADC0_Potentiometer_Seq3_Ch0(void) {
     SYSCTL_RCGC0_R |= 0x00010000;
     while((SYSCTL_RCGC0_R & 0x00010000) == 0) {} // wait for ADC0 clock to be ready
     SYSCTL_RCGC0_R &= ~0x00000300; // Configure 125ksps 
 	ADC0_SSPRI_R        = 0x0123;    // Sequencer 3 is higher priority
 	ADC0_ACTSS_R       &= ~0x0008;   // Disable sample sequencer 3
 	ADC0_EMUX_R        &= ~0xF000;   // Seq3 is software trigger
+
+	// Commented Out to Test Later: ADC0_SSMUX3_R       = (ADC0_SSMUX3_R&0xFFFFFFF0) + 9; // Clear SS3 Field & set
 	ADC0_SSMUX3_R       = 0x0;
 
 	ADC0_SSCTL3_R       |= (1<<1) | (1<<2);     // No TS0 D0, yes IE0 END0
 	ADC0_IM_R          &= ~0x0008;    // Disable SS3 Interrupts
 	ADC0_ACTSS_R       |= 0x0008;     // Enable sample sequencer 3
-    
 
-	// ADC0_SSMUX3_R       = (ADC0_SSMUX3_R&0xFFFFFFF0) + 9; // Clear SS3 Field & set
 }
 
 uint32_t ADC0_InSeq3(void) {

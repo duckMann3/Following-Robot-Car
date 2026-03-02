@@ -21,16 +21,19 @@ typedef enum {
 //=========================================
 //        PORTD REGISTER MASKS & VALUES 
 //=========================================
-// From Example Code: #define PERIOD 16000 // 1ms period (16MHz / 16,000 = 1kHz)
-#define PERIOD 	   				250
-#define CMPA_DUTY_CYCLE         125
-
 #define PD0_PD1_EN 				0x02
 #define GPIO_PORTD_AFSEL_VALUE  0x000000FF
 
 void PortD_Init();
 
 void PWM_M1_Init(void);
+
+//=========================================
+//        PWM REGISTER MASKS & VALUES 
+//=========================================
+// From Example Code: #define PERIOD 16000 // 1ms period (16MHz / 16,000 = 1kHz)
+#define PERIOD 	   				250
+#define CMPA_DUTY_CYCLE         125
 
 void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle);
 

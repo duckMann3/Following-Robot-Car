@@ -12,24 +12,6 @@
 #include "gpio.h"
 #include "timers.h"
 #include "tm4c123gh6pm.h"
-//=====================================================
-//        SWITCH & LEDS: PORTF REGISTER MASKS & VALUES 
-//=====================================================
-/* PortF Pin Mask (PF4-0):
- * 00GFE_DCBA
- * 7654_3210
- * 0000_0000
- * 0001_1111
- * MASK: 0x1F
-  
- * Input Switch (PF4 & 0): 0x11 
- * Output LEDs  (PF3-1):   0x0E
- */
-#define GPIO_PORTF_UNLOCK      0x4C4F434B
-#define GPIO_PORTF_PIN_EN       0x1F
-#define GPIO_PORTF_SWITCH_PINS  0x11
-#define GPIO_PORTF_LED_PINS     0x0E
-#define GPIO_PORTF_CLR_PCTL     0x000FFFFF
 
 void PortF_Init(void) {
     /* PortF Initialization for Switch 1, Switch 2, & RGB LEDs
@@ -55,17 +37,6 @@ void PortF_Init(void) {
     GPIO_PORTF_DEN_R   |=  GPIO_PORTF_PIN_EN;       // Enable digital I/O on PF4-0
 }
 
-//=========================================================
-//        SWITCH INTERRUPT: PORTF REGISTER MASKS & VALUES 
-//=========================================================
-
-#define SW1_INTERRUPT_MASK_BITS 0xFF00FFFF   
-#define PORTF_INTERRUPT_IRQ  (1U << 30)      // IRQ number for PortF is 30
-#define SW1_INTERRUPT_PRIORITY_2  0x00A00000 // Priority 2
-
-#define SW2_INTERRUPT_MASK_BITS 0x00FFFFFF
-#define SW2_INTERRUPT_PRIORITY_3  0x00C00000 // Priority 3
-
 void Activate_SW_Intrpt(void) {
     /* PortF Interrupt Initialization for SW1
         - SW1: PF4 (falling edge)
@@ -86,11 +57,6 @@ void Activate_SW_Intrpt(void) {
     NVIC_EN0_R |= PORTF_INTERRUPT_IRQ;        // Enable IRQ 30 in NVIC
 }
 
-//=================================================================
-//        POWER BOARD DIRECTION: PORTC REGISTER MASKS & VALUES 
-//=================================================================
-#define PC4_PC5_EN 0x20
-#define GPIO_PORTC_PCTL_VALUE 0x00FF0000
 
 void PortC_Init(void) {
     /* PortC Initialization for Motor Direction Control

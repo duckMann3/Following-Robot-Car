@@ -18,11 +18,6 @@ void Busy_Wait_Delay(void) {
     for(time = 0; time < 1000; time+=10) {}
 }
 
-//=========================================================
-//        SWITCH DEBOUNCE: PORTF REGISTER MASKS & VALUES 
-//=========================================================
-#define SIMPLE_DEBOUNCE_GEN_DELAY 800000
-
 void Simple_Btn_Debounce(void) {
 	// simple debouncing code: generate 20ms to 30ms delay
     for(uint32_t time=0; time < SIMPLE_DEBOUNCE_GEN_DELAY; time++) {}

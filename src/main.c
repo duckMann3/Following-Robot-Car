@@ -45,6 +45,7 @@ void LED_State_Control(void);
 void PWM_Duty_Cycle_Control(void);
 void Motor_Controller(void);
 void ADC_Potentiometer_Read(void);
+void ADC_Potentiometer_Output(void);
 
 void System_Init(void);
 volatile FOLLOWER_STATES follower_states = INACTIVE;
@@ -88,8 +89,9 @@ void Motor_Controller_Test_Init(void) {
 }
 
 void ADC_Potentiometer_Test_Init(void) {
-  // PortE_Init();
 	PortF_Init();
+  PortE_Init();
+  UART0_Init();
   ADC0_Potentiometer_Seq3_Ch0();
 }
 
@@ -168,4 +170,10 @@ void ADC_Potentiometer_Read(void) {
   } else {
     LED = RED;
   }
+  ADC_Potentiometer_Output();
+}
+
+void ADC_Potentiometer_Output(void) {
+  sprintf((char*)str, "ADC Value: %d\n\r", adc_value);
+  UART0_OutString(str);
 }
