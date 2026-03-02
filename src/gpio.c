@@ -27,8 +27,9 @@
 #define GPIO_PORTF_PIN_EN       0x1F
 #define GPIO_PORTF_SWITCH_PINS  0x11
 #define GPIO_PORTF_LED_PINS     0x0E
-
 #define GPIO_PORTF_CLR_PCTL     0x000FFFFF
+
+
 
 void PortF_Init(void) {
     /* PortF Initialization for Switch 1, Switch 2, & RGB LEDs
@@ -54,6 +55,14 @@ void PortF_Init(void) {
     GPIO_PORTF_DEN_R   |=  GPIO_PORTF_PIN_EN;       // Enable digital I/O on PF4-0
 }
 
+// PC4 and PC5 control the directions of the two motors PC4: L/DIR, PC5: R/DIR
 void PortC_Init(void) {
-
+	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R2; // activate Port C clock
+	while ((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R2) != SYSCTL_RCGCGPIO_R5){} // wait for the clock to be ready 
+	
+	GPIO_PORTC_DEN_R |= PC4_PC5_EN; // enable digital pins on PC4, PC5
+	GPIO_PORTC_PCTL_R &= ~GPIO_PORTC_PCTL_VALUE; // GPIO clear bit PCTL
+	GPIO_PORTC_AMSEL_R &= ~PC4_PC5_EN; // disable analog function
+	GPIO_PORTC_AFSEL_R &= ~PC4_PC5_EN; // disable alternate function
+	GPIO_PORTC_DIR_R |= PC4_PC5_EN; // enable PC4, PC5 as output
 }

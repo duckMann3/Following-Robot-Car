@@ -12,8 +12,10 @@
 #ifndef GPIO_H
 #define  GPIO_H
 
-void PortF_Init(void);
+#define PC4_PC5_EN 0x20
+#define GPIO_PORTC_PCTL_VALUE 0x00FF0000
 
+void PortF_Init(void);
 void PortC_Init(void);
 
 #endif
