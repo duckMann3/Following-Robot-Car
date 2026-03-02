@@ -10,7 +10,9 @@
 
 #ifndef PWM_H
 #define PWM_H
-
+#define PERIOD 
+#define PD0_PD1_EN 0x02
+#define GPIO_PORTD_AFSEL_VALUE 0x000000FF
 void PortD_Init(void);
 void PWM_M1_Init(void);
 
