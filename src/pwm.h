@@ -11,11 +11,18 @@
 #ifndef PWM_H
 #define PWM_H
 
+// ********* Currently for Testing: Peer Review Needed *********
+typedef enum {
+    FORWARD = 1,
+    BACKWARD = -1,
+    STOP = 0
+} DIRECTION;
+
 //=========================================
 //        PORTD REGISTER MASKS & VALUES 
 //=========================================
-#define PERIOD 16000 // 1ms period (16MHz / 16,000 = 1kHz)
-#define LOAD 	   				250
+// From Example Code: #define PERIOD 16000 // 1ms period (16MHz / 16,000 = 1kHz)
+#define PERIOD 	   				250
 #define CMPA_DUTY_CYCLE         125
 
 #define PD0_PD1_EN 				0x02
@@ -28,5 +35,9 @@ void PWM_M1_Init(void);
 void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle);
 
 void PWM_M1_G1_Duty_Cycle(uint16_t duty_cycle);
+
+void PWM_Motor_Enable(void);
+
+void PWM_Motor_Disable(void);
 
 #endif

@@ -11,6 +11,20 @@
 #ifndef ADC_H
 #define ADC_H
 
+#include <stdint.h>
+#include "tm4c123gh6pm.h"
+
+#define PORTE  0x10
+#define PORTE3 0x08
+
+#define ADC0_PSSI_SS3_CH0 0x00000008 //Start sample Sequencer 3 
+#define ADC0_ISC_SS3      0x00000008 //SS3 Interrupt Status and Clear
+
 void PortE_Init(void);
+
+void ADC0_Potentiometer_Seq3_Ch0(void);
+
+uint32_t ADC0_InSeq3(void);
+
 
 #endif

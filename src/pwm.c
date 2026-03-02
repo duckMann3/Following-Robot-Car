@@ -49,7 +49,7 @@ void PWM_M1_Init(void) {
 	PWM1_0_GENA_R = PWM_1_GENA_ACTCMPAD_ONE | PWM_1_GENA_ACTCMPAD_ZERO; // PD0: low on LOAD, high on CMPA down
 	PWM1_0_GENB_R = PWM_1_GENB_ACTCMPBD_ONE | PWM_1_GENA_ACTCMPAD_ZERO; // PD1: low on LOAD, high on CMPA down
 
-	PWM1_0_LOAD_R = LOAD - 1;
+	PWM1_0_LOAD_R = PERIOD - 1;
 	PWM1_0_CMPA_R = CMPA_DUTY_CYCLE - 1; // 50% duty cycle
 	
 	PWM1_CTL_R |= PWM_ENABLE_PWM1EN; 	// start PWM1
@@ -58,8 +58,16 @@ void PWM_M1_Init(void) {
 }
 
 void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle) {
-	if (duty_cycle > LOAD) {
-		duty_cycle = LOAD; // Cap duty cycle to maximum load value
+	if (duty_cycle > PERIOD) {
+		duty_cycle = PERIOD; // Cap duty cycle to maximum load value
 	}
 	PWM1_0_CMPA_R = duty_cycle - 1; // Update CMPA for Generator 0 (PD0)
+}
+
+void PWM_Motor_Enable(void) {
+	PWM1_ENABLE_R |= (PWM_ENABLE_PWM0EN | PWM_ENABLE_PWM1EN); // enable M1PWM0 & M1PWM1 outputs
+}
+
+void PWM_Motor_Disable(void) {
+	PWM1_ENABLE_R &= ~(PWM_ENABLE_PWM0EN | PWM_ENABLE_PWM1EN); // disable M1PWM0 & M1PWM1 outputs
 }

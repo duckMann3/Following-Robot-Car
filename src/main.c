@@ -21,10 +21,7 @@
 #include "clock.h"
 #include "timers.h"
 #include "pwm.h"
-
-#define RED   0x02
-#define BLUE  0x04 
-#define GREEN 0x08
+#include "adc.h"
 
 #define MAX_STR_LEN 50
 
@@ -33,35 +30,72 @@ extern void EnableInterrupts(void);
 extern void WaitForInterrupt(void);
 
 uint8_t str[MAX_STR_LEN];
-
-// Test Functions (Transfer & Modify in ModuleTests.c)
-void LED_State_Control(void);
+// ==========================================================
+//      TEST FUNCTIONS (TRANSFER & MODIFY IN MODULEtESTS.C)
+// ==========================================================
+// Test Initialization Functions:
+void LED_Test_Init(void);         // Use to init LED State Output
+void LED_Uart_Test_Init(void);    // Use to init UART for LED State Output
+void PWM_Test_Init(void);         // Use to init PWM for Duty Cycle Control
+void Motor_Controller_Test_Init(void); // Use to init Motor Controller
+void ADC_Potentiometer_Test_Init(void);
+// Test Control Functions:
 void LED_State_Output(void);
+void LED_State_Control(void);
 void PWM_Duty_Cycle_Control(void);
+void Motor_Controller(void);
+void ADC_Potentiometer_Read(void);
 
 void System_Init(void);
 volatile FOLLOWER_STATES follower_states = INACTIVE;
+volatile uint32_t adc_value = 0;
 
 int main(void){	
-
   System_Init();
-	
+
   while(1){
-    // LED_State_Control();
+    ADC_Potentiometer_Read(); 
   }
 }
 
+// ===================================
+//      INITIALIZATION FUNCTIONS
+// ===================================
 void System_Init(void) {
   DisableInterrupts();
-  // PLL_Init();                      // Initialize PLL to 16 MHz
-  // UART0_Init(); 
-  // PortF_Init();
-  // Activate_SW_Intrpt();
-  PortD_Init();
-  PWM_M1_Init();
+  PLL_Init();                      // Initialize PLL to 16 MHz
+  ADC_Potentiometer_Test_Init();     // Initialize ADC for Potentiometer
   EnableInterrupts();
 }
 
+void LED_Test_Init(void) {
+    PortF_Init();
+    Activate_SW_Intrpt();
+}
+
+void LED_Uart_Test_Init(void) {
+    UART0_Init(); 
+}
+
+void PWM_Test_Init(void) {
+  PortD_Init();
+  PWM_M1_Init();
+}
+
+void Motor_Controller_Test_Init(void) {
+  PWM_Test_Init();
+  PortC_Init();
+}
+
+void ADC_Potentiometer_Test_Init(void) {
+  // PortE_Init();
+	PortF_Init();
+  ADC0_Potentiometer_Seq3_Ch0();
+}
+
+// ===================================
+//      TEST & CONTROLLER FUNCTIONS
+// ===================================
 void LED_State_Control(void) {
     Busy_Wait_Delay();
     switch(follower_states) {
@@ -117,4 +151,21 @@ void GPIOPortF_Handler(void) {
   } 
   LED_State_Output();
   GPIO_PORTF_ICR_R |= (SW1_MASK | SW2_MASK);         // PORTF: Acknowledge Interrupt Flag
+}
+
+void PWM_Duty_Cycle_Control(void) {
+  PWM_Motor_Disable();
+}
+
+void Motor_Controller(void) {
+
+}
+
+void ADC_Potentiometer_Read(void) {
+  adc_value = ADC0_InSeq3();
+  if(adc_value > 2048) {
+    LED = GREEN;
+  } else {
+    LED = RED;
+  }
 }
