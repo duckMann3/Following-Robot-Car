@@ -55,4 +55,18 @@ uint32_t ADC0_InSeq3(void) {
     return result;
 }
 
+// PE2
+void ADC1_Seq2_Ch1(void){
+	SYSCTL_RCGC0_R |= SYSCTL_RCGC0_ADC1;
+	while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
+	
+	SYSCTL_RCGC0_R &= ~SYSCTL_RCGC0_ADC1SPD_125K; // configure 125k samples per second
+	ADC1_SSPRI_R = ADC_SSPRI_SS2_M; // set sequence 2 priority
+	ADC1_ACTSS_R &= ~ADC_ACTSS_ASEN2; // disable sample sequencer 2
+	ADC1_EMUX_R &= ADC_EMUX_EM2_M; // select sequence 2 as software trigger
+	ADC1_SSMUX2_R |= ADC_SSMUX2_MUX0_S; // Ain1 (PE2)
+	
+	
+}
+
 
