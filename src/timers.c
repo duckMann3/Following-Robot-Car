@@ -22,3 +22,12 @@ void Simple_Btn_Debounce(void) {
 	// simple debouncing code: generate 20ms to 30ms delay
     for(uint32_t time=0; time < SIMPLE_DEBOUNCE_GEN_DELAY; time++) {}
 }
+
+void Variable_Delay(uint8_t delay) {
+    uint32_t volatile time = 0;
+
+    time = delay*200000; // 0.5 sec
+    while(time) {
+        time--;
+    }
+}

@@ -39,9 +39,11 @@ void PWM_M1_Init(void) {
 	
 	SYSCTL_RCGCPWM_R |= PWM_ENABLE_PWM1EN; // activate PWM1
 	
-	SYSCTL_RCC_R |= SYSCTL_RCC_USEPWMDIV; // use PWM divider, PWM Clock = 40MHz / 16 = 2.5MHz
-	SYSCTL_RCC_R &= ~(0x7 << 17); // clear PWM divider field
-	SYSCTL_RCC_R |=  (0x5 << 17); // set PWM divider to 16
+	SYSCTL_RCC_R |= SYSCTL_RCC_USEPWMDIV;  // use PWM divider, PWM Clock = 40MHz / 16 = 2.5MHz
+	SYSCTL_RCC_R &= ~SYSCTL_RCC_PWMDIV_M;  // clear PWM divider field
+
+	// Commented this out for testing: SYSCTL_RCC_R |=  SYSCTL_RCC_PWMDIV_16; // set PWM divider to 16
+	SYSCTL_RCC_R |=  SYSCTL_RCC_PWMDIV_2; // set PWM divider to 2
 
 	// Disable PWM generators before configuration
 	PWM1_CTL_R = 0; 
@@ -50,11 +52,9 @@ void PWM_M1_Init(void) {
 	PWM1_0_GENB_R = PWM_1_GENB_ACTCMPBD_ONE | PWM_1_GENA_ACTCMPAD_ZERO; // PD1: low on LOAD, high on CMPA down
 
 	PWM1_0_LOAD_R = PERIOD - 1;
-	PWM1_0_CMPA_R = CMPA_DUTY_CYCLE - 1; // 50% duty cycle
+	// Commented this out for testing: PWM1_0_CMPA_R = CMPA_DUTY_CYCLE - 1; // 50% duty cycle
 	
 	PWM1_CTL_R |= PWM_ENABLE_PWM1EN; 	// start PWM1
-
-	PWM1_ENABLE_R |= (PWM_ENABLE_PWM0EN | PWM_ENABLE_PWM1EN); // enable M1PWM0 & M1PWM1 outputs
 }
 
 void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle) {
@@ -64,10 +64,28 @@ void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle) {
 	PWM1_0_CMPA_R = duty_cycle - 1; // Update CMPA for Generator 0 (PD0)
 }
 
-void PWM_Motor_Enable(void) {
-	PWM1_ENABLE_R |= (PWM_ENABLE_PWM0EN | PWM_ENABLE_PWM1EN); // enable M1PWM0 & M1PWM1 outputs
+void Start_Left(void) {
+	PWM1_ENABLE_R |= PWM_ENABLE_PWM0EN; // Enable M1PWM0
 }
 
-void PWM_Motor_Disable(void) {
-	PWM1_ENABLE_R &= ~(PWM_ENABLE_PWM0EN | PWM_ENABLE_PWM1EN); // disable M1PWM0 & M1PWM1 outputs
+void Stop_Left(void) {
+	PWM1_ENABLE_R &= ~PWM_ENABLE_PWM0EN; // Disable M1PWM0
+}
+
+void Start_Right(void) {
+	PWM1_ENABLE_R |= PWM_ENABLE_PWM1EN; // Enable M1PWM1
+}
+
+void Stop_Right(void) {
+	PWM1_ENABLE_R &= ~PWM_ENABLE_PWM1EN; // Disable M1PWM1
+}
+
+void Start_Both_Wheels(void) {
+	Start_Left();
+	Start_Right();
+}
+
+void Stop_Both_Wheels(void) {
+	Stop_Left();
+	Stop_Right();
 }

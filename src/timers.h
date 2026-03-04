@@ -21,4 +21,6 @@ void Busy_Wait_Delay(void);
 #define SIMPLE_DEBOUNCE_GEN_DELAY 800000
 void Simple_Btn_Debounce(void);
 
+void Variable_Delay(uint8_t delay);
+
 #endif
