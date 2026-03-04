@@ -20,7 +20,7 @@
 //=========================================
 #define GPIO_PORTE_PIN3_EN 0x08
 #define GPIO_PORTE_PE1_PE2_PE3_EN 0x0E
-#define ADC1_SAMPLE_SEQUENCER_PRI 0x00003210
+#define ADC1_SAMPLE_SEQUENCER_PRI 0x00003021
 #define ADC1_SSMUX2_CHANNELS 0x00000210
 #define READ_12_BIT 0xFFF
 #define READ_4_BIT 0xF
@@ -32,10 +32,11 @@ void PortE_Init(void);
 #define ADC0_ISC_SS3      0x00000008 //SS3 Interrupt Status and Clear
 #define ADC_END_INTRPT_SET 0x00000006
 
-void ADC1_Seq2_Ch0(void);
+
+void ADC1_SharpIR_Seq2(void);
 uint32_t ADC1_InSeq2(void);
+
 void ADC0_Potentiometer_Seq3_Ch0(void);
 uint32_t ADC0_InSeq3(void);
-
 
 #endif

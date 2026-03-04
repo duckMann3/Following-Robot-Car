@@ -56,7 +56,7 @@ uint32_t ADC0_InSeq3(void) {
 }
 
 // PE2
-void ADC1_Seq2_Ch1(void){
+void ADC1_SharpIR_Seq2(void){
 	SYSCTL_RCGC0_R |= SYSCTL_RCGC0_ADC1;
 	while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
 	
