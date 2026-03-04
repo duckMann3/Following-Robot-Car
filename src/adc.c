@@ -61,12 +61,28 @@ void ADC1_Seq2_Ch1(void){
 	while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
 	
 	SYSCTL_RCGC0_R &= ~SYSCTL_RCGC0_ADC1SPD_125K; // configure 125k samples per second
-	ADC1_SSPRI_R = ADC_SSPRI_SS2_M; // set sequence 2 priority
+	ADC1_SSPRI_R = ADC1_SAMPLE_SEQUENCER_PRI; // set sequence 2 priority
 	ADC1_ACTSS_R &= ~ADC_ACTSS_ASEN2; // disable sample sequencer 2
-	ADC1_EMUX_R &= ADC_EMUX_EM2_M; // select sequence 2 as software trigger
-	ADC1_SSMUX2_R |= ADC_SSMUX2_MUX0_S; // Ain1 (PE2)
+	ADC1_EMUX_R &= ~ADC_EMUX_EM2_M; // select sequence 2 as software trigger
 	
-	
+	ADC1_SSMUX2_R |= ADC1_SSMUX2_CHANNELS; // Ain1 (PE2)
+	ADC1_SSCTL_R |= ADC_END_INTRPT_SET; // No TS0 D0, yes IE0 END0
+	ADC1_IM_R &= ~ADC_ACTSS_ASEN2; // Disable SS2 interrupts
+	ADC1_ACTSS_R |= ADC_ACTSS_ASEN2; // Enable sample sequencer 2
 }
 
+uint32_t ADC1_InSeq2(void){
+	uint32_t result = 0;
+	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
+	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
+	result = ADC1_SSFIFO2_R & READ_12_BIT // Read 12-bit result (left sensor value)
+	/*
+		left = ADC1_SSFIFO2_R & 0xFFF
+		center = (ADC1_SSFIFO2_R >> 16) 0xFFF
+		right = (ADC1_SSFIFO2_R >> 8) & 0xFFF
+	*/
+		
+	ADC1_ISR_R = ADC_ACTSS_ASEN2;
+	return result;
+}
 
