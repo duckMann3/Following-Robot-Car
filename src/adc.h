@@ -23,22 +23,25 @@ typedef struct {
 //=========================================
 //        PORTE REGISTER MASKS & VALUES 
 //=========================================
-// This MACRO is for testing
-#define GPIO_PORTE_PIN3_EN        0x08
-// This MACRO is for our actual Project
-#define GPIO_PORTE_PE1_PE2_PE3_EN 0x0E
+#define GPIO_PORTE_PE1_PE2_PE3_EN 0x0000000E
 void PortE_Init(void);
 
 //=========================================
 //        ADC1 REGISTER MASKS & VALUES 
 //=========================================
+#define READ_12_BIT               0xFFF
+#define READ_8_BIT                0xFF
+#define READ_4_BIT                0xF
 #define ADC1_ACTIVATE_SS2         0x00000004
 #define ADC1_SAMPLE_SEQUENCE_MASK 0x00000004
 #define ADC1_CONFIGURE_125KSPS    0x00000300
 #define ADC1_SAMPLE_SEQUENCER_PRI 0x00003210
 #define ADC1_EMUX_SS2_SFTWRE_TRIG 0x00000F00
 #define ADC1_END_INTRPT_SET       0x00000006
-#define ADC1_SSMUX2_CHANNELS      0x000000210
+#define ADC1_SSMUX2_CHANNELS      0x00000210
+
+#define ADC1_SAMPLE_SEQUENCER_PRI 0x00003021
+#define ADC1_SSMUX2_CHANNELS      0x00000210
 // For Our Direct Project Specs **** Change this Comment After ****:
 void ADC1_SharpIR_Seq2(void);
 uint32_t ADC1_InSeq2(void);
@@ -50,7 +53,7 @@ uint32_t ADC1_InSeq2(void);
 #define ADC0_PSSI_SS3_CH0         0x00000008 //Start sample Sequencer 3 
 #define ADC0_ISC_SS3              0x00000008 //SS3 Interrupt Status and Clear
 #define ADC0_CONFIGURE_125KSPS    0x00000300
-// Test Code:
+#define ADC_END_INTRPT_SET        0x00000006
 void ADC0_Potentiometer_Seq3_Ch0(void);
 uint32_t ADC0_InSeq3(void);
 

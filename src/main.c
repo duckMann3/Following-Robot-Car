@@ -56,6 +56,8 @@ void Motor_Controller(void);
 
 void ADC_Potentiometer_Read(void);
 void ADC_Potentiometer_Output(void);
+void ADC_SharpIR_Read(void);
+void ADC_SharpIR_Output(void);
 
 void ADC_SharpIR_Read(void);
 void ADC_SharpIR_Output(void);
@@ -84,9 +86,7 @@ int main(void){
 void System_Init(void) {
   DisableInterrupts();
   PLL_Init();                      // Initialize PLL to 16 MHz
- Wall_Finder_Test_Init();
-  // ADC_Potentiometer_Test_Init();     // Initialize ADC for Potentiometer
-  // ADC_SharpIR_Test_Init();          // Initialize ADC for Sharp IR Sensor
+  Wall_Finder_Test_Init();
   EnableInterrupts();
 }
 
