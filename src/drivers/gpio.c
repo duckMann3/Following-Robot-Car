@@ -11,9 +11,9 @@
 #include <stdint.h>
 #include "gpio.h"
 #include "timers.h"
-#include "tm4c123gh6pm.h"
+#include "../tm4c123gh6pm.h"
 
-void PortF_Init(void) {
+void PortF_Switch_LED_Init(void) {
     /* PortF Initialization for Switch 1, Switch 2, & RGB LEDs
         - SW1: PF4       (input)
         - SW2: PF0       (input)
@@ -24,7 +24,7 @@ void PortF_Init(void) {
     SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R5;
     while((SYSCTL_RCGCGPIO_R&SYSCTL_RCGCGPIO_R5) != SYSCTL_RCGCGPIO_R5) {}
 
-    GPIO_PORTF_LOCK_R  =   GPIO_PORTF_UNLOCK;       // Unlock PortF
+    GPIO_PORTF_LOCK_R  =   GPIO_LOCK_KEY;       // Unlock PortF
     GPIO_PORTF_CR_R   |=   GPIO_PORTF_PIN_EN;       // 
     GPIO_PORTF_AMSEL_R &= ~GPIO_PORTF_PIN_EN;       // Disable analog function on PF4-0
     GPIO_PORTF_PCTL_R  &= ~GPIO_PORTF_CLR_PCTL;    // Clear PCTL bits for PF4-0
@@ -57,8 +57,19 @@ void Activate_SW_Intrpt(void) {
     NVIC_EN0_R |= PORTF_INTERRUPT_IRQ;        // Enable IRQ 30 in NVIC
 }
 
+void SW_Intrpt_Clear(void) {
+  GPIO_PORTF_ICR_R = (SW1_MASK | SW2_MASK);         // PORTF: Acknowledge Interrupt Flag
+}
 
-void PortC_Init(void) {
+uint16_t SW1_Is_Pressed(void) {
+    return (GPIO_PORTF_RIS_R & SW1_MASK);
+}
+
+uint16_t SW2_Is_Pressed(void) {
+    return (GPIO_PORTF_RIS_R & SW2_MASK);
+}
+
+void PortC_Direction_Pins_Init(void) {
     /* PortC Initialization for Motor Direction Control
         - PC4: Left/DIR (output)
         - PC5: Right/DIR (output)

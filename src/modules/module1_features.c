@@ -12,7 +12,7 @@
 // Include C library header files, microntroller header files, and 
 // project module header files. 
 #include "module1_features.h"
-#include "module1_driver.h"
+#include "drivers/module1_driver.h"
 
 /*
  * Feature initialization

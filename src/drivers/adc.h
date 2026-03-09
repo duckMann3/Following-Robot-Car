@@ -12,7 +12,7 @@
 #define ADC_H
 
 #include <stdint.h>
-#include "tm4c123gh6pm.h"
+#include "../tm4c123gh6pm.h"
 
 typedef struct {
     uint32_t left;
@@ -24,7 +24,6 @@ typedef struct {
 //        PORTE REGISTER MASKS & VALUES 
 //=========================================
 #define GPIO_PORTE_PE1_PE2_PE3_EN 0x0000000E
-void PortE_Init(void);
 
 //=========================================
 //        ADC1 REGISTER MASKS & VALUES 
@@ -35,16 +34,12 @@ void PortE_Init(void);
 #define ADC1_ACTIVATE_SS2         0x00000004
 #define ADC1_SAMPLE_SEQUENCE_MASK 0x00000004
 #define ADC1_CONFIGURE_125KSPS    0x00000300
-#define ADC1_SAMPLE_SEQUENCER_PRI 0x00003210
 #define ADC1_EMUX_SS2_SFTWRE_TRIG 0x00000F00
 #define ADC1_END_INTRPT_SET       0x00000006
 #define ADC1_SSMUX2_CHANNELS      0x00000210
 
 #define ADC1_SAMPLE_SEQUENCER_PRI 0x00003021
 #define ADC1_SSMUX2_CHANNELS      0x00000210
-// For Our Direct Project Specs **** Change this Comment After ****:
-void ADC1_SharpIR_Seq2(void);
-uint32_t ADC1_InSeq2(void);
 
 //===================================================
 //        TESTER CODE: ADC0 REGISTER MASKS & VALUES 
@@ -54,6 +49,18 @@ uint32_t ADC1_InSeq2(void);
 #define ADC0_ISC_SS3              0x00000008 //SS3 Interrupt Status and Clear
 #define ADC0_CONFIGURE_125KSPS    0x00000300
 #define ADC_END_INTRPT_SET        0x00000006
+
+typedef struct {
+
+} adc_readings_t;
+
+void PortE_Sharp_IR_Init(void);
+
+// For Our Direct Project Specs **** Change this Comment After ****:
+void ADC1_SharpIR_Seq2_Init(void);
+uint32_t ADC1_Single_Channel_InSeq2(void);
+uint32_t ADC1_Three_Channel_InSeq2(void);
+
 void ADC0_Potentiometer_Seq3_Ch0(void);
 uint32_t ADC0_InSeq3(void);
 

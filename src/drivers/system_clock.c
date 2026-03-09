@@ -7,8 +7,8 @@
 // including module list, responsibility and team member assignment
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
-#include "tm4c123gh6pm.h"
-#include "clock.h"
+#include "../tm4c123gh6pm.h"
+#include "system_clock.h"
 
 // configure the system to get its clock from the PLL
 void PLL_Init(void){

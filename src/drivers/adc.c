@@ -8,10 +8,10 @@
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 
-#include "tm4c123gh6pm.h"
+#include "../tm4c123gh6pm.h"
 #include "adc.h"
 
-void PortE_Init(void) {
+void PortE_Sharp_IR_Init(void) {
 	/* PortE Initialization for ADC1 SS2, Channels 0, 1, 2, 3 (PE3-0)
 		- AIN0: PE3 (ADC1 Channel 0)
 		- AIN1: PE2 (ADC1 Channel 1)
@@ -61,7 +61,7 @@ uint32_t ADC0_InSeq3(void) {
     return result;
 }
 
-void ADC1_SharpIR_Seq2(void){
+void ADC1_SharpIR_Seq2_Init(void){
 	/* ADC1 Initialization for 3x Sharp IR Sensors: 
 		- ADC Module 1 (ADC1)
 		- Sample Sequencer 2 (SS2) for 3 samples (Channels 0, 1, 2)
@@ -83,18 +83,24 @@ void ADC1_SharpIR_Seq2(void){
 	ADC1_ACTSS_R   |= ADC_ACTSS_ASEN2; 		      // Enable sample sequencer 2
 }
 
-uint32_t ADC1_InSeq2(void) {
+uint32_t ADC1_Single_Channel_InSeq2(void) {
 	uint32_t result = 0;
 	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
 	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
 	result = ADC1_SSFIFO2_R & READ_12_BIT; // Read 12-bit result (left sensor value)
-	/*
-		left = ADC1_SSFIFO2_R & 0xFFF
-		center = (ADC1_SSFIFO2_R >> 16) 0xFFF
-		right = (ADC1_SSFIFO2_R >> 8) & 0xFFF
-	*/
-		
 	ADC1_ISC_R = ADC_ACTSS_ASEN2;
 	return result;
 }
 
+uint32_t ADC1_Three_Channel_InSeq2(void) {
+	uint32_t result = 0;
+	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
+	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
+	// result = ADC1_SSFIFO2_R & READ_12_BIT; // Read 12-bit result (left sensor value)
+	left = ADC1_SSFIFO2_R & 0xFFF
+	center = (ADC1_SSFIFO2_R >> 16) 0xFFF
+	right = (ADC1_SSFIFO2_R >> 8) & 0xFFF
+		
+	ADC1_ISC_R = ADC_ACTSS_ASEN2;
+	return result;
+}

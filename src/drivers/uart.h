@@ -21,6 +21,10 @@
 #define DEL   0x7F
 #define NULL  0
 
+#define MAX_STR_LEN 50
+
+typedef uint8_t output_string[MAX_STR_LEN];
+
 void UART0_Init(void);
 
 void UART0_OutCRLF(void);
