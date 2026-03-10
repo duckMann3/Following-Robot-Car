@@ -23,8 +23,9 @@
 #include "drivers/pwm.h"
 #include "drivers/adc.h"
 #include "modules/LED_FSM.h"
-
+	
 #include "modules/Motor_Controller.h"
+#include "modules/IR_Sensor.h"
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
@@ -41,9 +42,23 @@ void System_Init(void);
 
 int main(void){	
   System_Init();
-
-  //Romi_Chassis_Test_1();
+  LED = WHITE;
+  Variable_Delay(10);
+  volatile uint32_t ir_adc_value = 0;
+  // Variable_Delay(10);
+  // PWM_Test_Speed_Changer();
+  // Romi_Chassis_Test_1();
   while(1){
+    // ============ SHARP IR TESTING ============:
+    // ADC_One_SharpIR_Read();
+    ir_adc_value = ADC1_Single_Channel_InSeq2();
+    if(ir_adc_value > 2048) {
+      LED = GREEN;
+    } else {
+      LED = RED;
+    }
+    ADC_One_SharpIR_Output(ir_adc_value);
+    Variable_Delay(10);
     // ============================================================
     //                        SHARP IR SENSOR  
     // ============================================================
@@ -70,18 +85,24 @@ void System_Init(void) {
   PLL_Init();                         // Initialize PLL to 16 MHz
   PortF_Switch_LED_Init();            // Initialize Port F for switch and LED control
   Activate_SW_Intrpt();               // Activate switch interrupts
-  // SHARP IR TESTING:
+  UART0_Init();                      // Initialize UART0 for serial communication
+  // ============ SHARP IR TESTING ============:
   PortE_Sharp_IR_Init();              // Initialize Port E for Sharp IR sensor input
   ADC1_SharpIR_Seq2_Init();           // Initialize ADC1 Sample Sequencer 2 for Sharp IR sensors
-  // COMMENTED OUT FOR MOTOR TESTING:
-  // PortD_PWM_Init();                // Initialize Port D for PWM output
-  // PWM_M1_Init();                   // Initialize PWM Module 1 
+  //  ======== COMMENTED OUT FOR MOTOR TESTING: ============
   // PortB_Direction_Init();          // Initialize Port B for direction control
+  // PortD_PWM_Init();                // Initialize Port D for PWM output
+  //PWM_M1_Init();                   // Initialize PWM Module 1 
   EnableInterrupts();
 }
 
 void GPIOPortF_Handler(void) {
   Simple_Btn_Debounce();
-  LED_State_Toggle_Handler(&led_fsm_state);
+  if(SW1_Is_Pressed()) {
+    ADC1_SharpIR_Seq2_Enable();
+  } else if(SW2_Is_Pressed()) {
+    ADC1_SharpIR_Seq2_Disable();
+  }
+  // LED_State_Toggle_Handler(&led_fsm_state);
   SW_Intrpt_Clear();
 }

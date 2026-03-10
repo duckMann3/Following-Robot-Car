@@ -51,15 +51,19 @@ typedef struct {
 #define ADC_END_INTRPT_SET        0x00000006
 
 typedef struct {
-
+    uint32_t ir_value[3];
 } adc_readings_t;
 
 void PortE_Sharp_IR_Init(void);
 
 // For Our Direct Project Specs **** Change this Comment After ****:
 void ADC1_SharpIR_Seq2_Init(void);
+void ADC1_SharpIR_Seq2_Enable(void);
+void ADC1_SharpIR_Seq2_Disable(void);
 uint32_t ADC1_Single_Channel_InSeq2(void);
-uint32_t ADC1_Three_Channel_InSeq2(void);
+uint32_t ADC1_Three_Channel_InSeq2(unsigned long* left, unsigned long* center, unsigned long* right);
+
+// uint32_t ADC1_Three_Channel_InSeq2(adc_readings_t* readings); {
 
 void ADC0_Potentiometer_Seq3_Ch0(void);
 uint32_t ADC0_InSeq3(void);

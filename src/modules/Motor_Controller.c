@@ -35,18 +35,45 @@ void Run_State_Machine(const MotorController_t* motor_controller) {
 void Romi_Chassis_Test_1(void) {
 	MotorController_t motor_controller;
 
+	LED = GREEN;
     Start_Both_Wheels();
-	motor_controller = (MotorController_t){FORWARD, {SPEED_60, SPEED_60}};
+	motor_controller = (MotorController_t){FORWARD, {SPEED_35, SPEED_35}};
 	Run_State_Machine(&motor_controller);
 	Variable_Delay(5);
 
-	// motor_controller = (MotorController_t){BACKWARD, {SPEED_60, SPEED_60}};
-	// Run_State_Machine(&motor_controller);
-	// Variable_Delay(5);
+	LED = BLUE;
+	motor_controller = (MotorController_t){IDLE, {STOP, STOP}};
+	Run_State_Machine(&motor_controller);
+	Variable_Delay(5);
 
-	// motor_controller = (MotorController_t){FORWARD, {SPEED_60, SPEED_60}};
-	// Run_State_Machine(&motor_controller);
-	// Variable_Delay(5);
+	LED = YELLOW;
+	motor_controller = (MotorController_t){FORWARD, {SPEED_60, SPEED_60}};
+	Run_State_Machine(&motor_controller);
+	Variable_Delay(5);
+	Stop_Both_Wheels();
+}
+
+void PWM_Test_Speed_Changer(void) {
+	MotorController_t motor_controller;
+
+	LED = GREEN;
+	Start_Both_Wheels();
+	motor_controller = (MotorController_t){FORWARD, {SPEED_35, SPEED_35}};
+	Run_State_Machine(&motor_controller);
+	Variable_Delay(10);
+
+	motor_controller = (MotorController_t){FORWARD, {SPEED_35, SPEED_35}};
+	Run_State_Machine(&motor_controller);
+	Variable_Delay(10);
+
+	motor_controller = (MotorController_t){FORWARD, {SPEED_60, SPEED_60}};
+	Run_State_Machine(&motor_controller);
+	Variable_Delay(10);
+	
+	motor_controller = (MotorController_t){FORWARD, {SPEED_35, SPEED_35}};
+	Run_State_Machine(&motor_controller);
+	Variable_Delay(5);
+
 	Stop_Both_Wheels();
 }
 

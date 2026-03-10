@@ -1,37 +1,45 @@
-
+// IR_Sensor.c
+// Course number: CECS 347
+// Term: Spring 2026
+// Project number: 2
+// Module description: 
+// A brief summary on modules tested in this module test file,
+// including module list, responsibility and team member assignment
+// Team #: Group 11
+// Team members: David Ca, Jonathan Fuentes
 #include "IR_Sensor.h"
 #include "../drivers/gpio.h"
 #include "../drivers/adc.h"
 
 output_string sensor_value_str;
 
-void ADC_Potentiometer_Read(void) {
-  pot_adc_value = ADC0_InSeq3();
-  if(pot_adc_value > 2048) {
-    LED = GREEN;
-  } else {
-    LED = RED;
-  }
-  ADC_Potentiometer_Output();
-}
-
-void ADC_Potentiometer_Output(void) {
-  sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", pot_adc_value);
-  UART0_OutString(sensor_value_str);
-}
+// void ADC_Potentiometer_Read(void) {
+//   pot_adc_value = ADC0_InSeq3();
+//   if(pot_adc_value > 2048) {
+//     LED = GREEN;
+//   } else {
+//     LED = RED;
+//   }
+//   ADC_Potentiometer_Output();
+// }
+ 
+// void ADC_Potentiometer_Output(void) {
+//   sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", pot_adc_value);
+//   UART0_OutString(sensor_value_str);
+//}
 
 void ADC_One_SharpIR_Read(void) {
-  ir_adc_value = ADC1_InSeq2();
-  if(ir_adc_value > 2048) {
-    LED = GREEN;
-  } else {
-    LED = RED;
-  }
-  ADC_One_SharpIR_Output();
+  // ir_adc_value = ADC1_Single_Channel_InSeq2();
+  // if(ir_adc_value > 2048) {
+  //   LED = GREEN;
+  // } else {
+  //   LED = RED;
+  // }
+  // ADC_One_SharpIR_Output();
 }
 
-void ADC_One_SharpIR_Output(void) {
-  sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", ir_adc_value);
+void ADC_One_SharpIR_Output(uint32_t adc_value) {
+  sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", adc_value);
   UART0_OutString(sensor_value_str);
 }
 
@@ -64,13 +72,13 @@ uint16_t result;
 // Assumes: ADC has already been initialized. 
 
 // This Function only takes in ONE ADC Value:
-uint16_t ReadADCMedianFilter(void){
+uint16_t ReadADCMedianFilter_Single_Channel(void){
   static uint16_t oldest=0, middle=0;	
   uint16_t newest;
 	uint16_t NewValue;
 	
   // newest = ADC0_InSeq3();  // From ADCOneSample Code read one value
-  newest = ADC1_InSeq2();     // read one value  
+  newest = ADC1_Single_Channel_InSeq2();     // read one value  
   NewValue = median(newest, middle, oldest);
   oldest = middle; 
   middle = newest; 
@@ -78,7 +86,7 @@ uint16_t ReadADCMedianFilter(void){
 }
 
 void ADC_OneSample_Test(void) {
-  volatile uint16_t adc_value = ReadADCMedianFilter();
+  volatile uint16_t adc_value = ReadADCMedianFilter_Single_Channel();
   sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", adc_value);
   UART0_OutString(sensor_value_str);
 }
@@ -93,7 +101,7 @@ void ReadADCFIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
   unsigned long ain2newest;
   unsigned long ain9newest;
   unsigned long ain8newest;
-  ADC_In298(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+  ADC1_Three_Channel_InSeq2(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
   *ain2 = (ain2newest + ain2previous)/2;
   *ain9 = (ain9newest + ain9previous)/2;
   *ain8 = (ain8newest + ain8previous)/2;
@@ -110,7 +118,7 @@ void ReadADCIIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
   unsigned long ain2newest;
   unsigned long ain9newest;
   unsigned long ain8newest;
-  ADC_In298(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+  ADC1_Three_Channel_InSeq2(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
   *ain2 = filter2previous = (ain2newest + filter2previous)/2;
   *ain9 = filter9previous = (ain9newest + filter9previous)/2;
   *ain8 = filter8previous = (ain8newest + filter8previous)/2;
@@ -120,6 +128,7 @@ void ReadADCIIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
 // output occasional erroneous spikes.  This is a median filter:
 // y(n) = median(x(n), x(n-1), x(n-2))
 // Assumes: ADC initialized by previously calling ADC_Init298()
+/*
 void ReadADCMedianFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8){
   //                   x(n-2)        x(n-1)
   static unsigned long ain2oldest=0, ain2middle=0;
@@ -137,3 +146,4 @@ void ReadADCMedianFilter(unsigned long *ain2, unsigned long *ain9, unsigned long
   ain2oldest = ain2middle; ain9oldest = ain9middle; ain8oldest = ain8middle;
   ain2middle = ain2newest; ain9middle = ain9newest; ain8middle = ain8newest;
 }
+*/

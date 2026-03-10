@@ -16,23 +16,18 @@
 //=========================================
 //        PORTD REGISTER MASKS & VALUES 
 //=========================================
-#define GPIO_PORTD_PIN_EN 	    0x00000002
+#define GPIO_PORTD_PIN_EN 	    0x00000003
 #define GPIO_PORTD_AFSEL_VALUE  0x000000FF
 
 //=========================================
 //        PWM REGISTER MASKS & VALUES 
 //=========================================
-#define PERIOD            10000 // (40MHz / 2 (PWM Divider)) / 10000 (PERIOD) = 2000Hz PWM Frequency
-
-#define CMPA_DUTY_CYCLE   125
+// #define PERIOD            10000 // (40MHz / 2 (PWM Divider)) / 10000 (PERIOD) = 2000Hz PWM Frequency
+#define PERIOD 8000
 
 void PortD_PWM_Init();
 
 void PWM_M1_Init(void);
-
-void PWM_M1_G0_Duty_Cycle(uint16_t duty_cycle);
-
-void PWM_M1_G1_Duty_Cycle(uint16_t duty_cycle);
 
 void Start_Left(void);
 void Stop_Left(void);

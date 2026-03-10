@@ -28,7 +28,8 @@ typedef enum {
     FORWARD  = 0x0F, // 1111
     BACKWARD = 0x0A, // 1010
     LEFT     = 0x0B, // 1011
-    RIGHT    = 0x0E  // 1110
+    RIGHT    = 0x0E,  // 1110
+    IDLE     = 0x00
 } direction_t;
 
 typedef enum {
@@ -42,7 +43,6 @@ typedef enum {
 typedef struct {
     direction_t state;
     speed_t speed[2]; // Duty cycle for PWM
-    // void (*run)(const MotorController_t*); // Function pointer to run the motor based on state and speed
 } MotorController_t;
 
 #define DIRECTION               (*((volatile uint32_t *)0x4000503C))
@@ -52,6 +52,8 @@ typedef struct {
 void PortB_Direction_Init(void);
 
 void Romi_Chassis_Test_1(void);
+
+void PWM_Test_Speed_Changer(void);
 
 void Wall_Finder_With_Toggle(uint32_t ir_value);
 

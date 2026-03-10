@@ -83,6 +83,14 @@ void ADC1_SharpIR_Seq2_Init(void){
 	ADC1_ACTSS_R   |= ADC_ACTSS_ASEN2; 		      // Enable sample sequencer 2
 }
 
+void ADC1_SharpIR_Seq2_Enable(void) {
+	ADC1_ACTSS_R |= ADC_ACTSS_ASEN2; // Enable sample sequencer 2
+}
+
+void ADC1_SharpIR_Seq2_Disable(void) {
+	ADC1_ACTSS_R &= ~ADC_ACTSS_ASEN2; // Disable sample sequencer 2
+}
+
 uint32_t ADC1_Single_Channel_InSeq2(void) {
 	uint32_t result = 0;
 	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
@@ -92,14 +100,14 @@ uint32_t ADC1_Single_Channel_InSeq2(void) {
 	return result;
 }
 
-uint32_t ADC1_Three_Channel_InSeq2(void) {
+uint32_t ADC1_Three_Channel_InSeq2(unsigned long* left, unsigned long* center, unsigned long* right) {
 	uint32_t result = 0;
 	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
 	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
 	// result = ADC1_SSFIFO2_R & READ_12_BIT; // Read 12-bit result (left sensor value)
-	left = ADC1_SSFIFO2_R & 0xFFF
-	center = (ADC1_SSFIFO2_R >> 16) 0xFFF
-	right = (ADC1_SSFIFO2_R >> 8) & 0xFFF
+	*left = ADC1_SSFIFO2_R & 0xFFF;
+	*center = ADC1_SSFIFO2_R & 0xFFF;
+	*right = ADC1_SSFIFO2_R  & 0xFFF;
 		
 	ADC1_ISC_R = ADC_ACTSS_ASEN2;
 	return result;
