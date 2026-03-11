@@ -16,10 +16,10 @@
 
 | Normal Test Cases                                     | Responsible Module | Module Test Evidence |
 |-------------------------------------------------------|--------------------|----------------------|
-| Initialize PLL to 40Mhz                               | ModuleTest.c: PLL_UART_Test_Init() | `/evidence/MOD-TC-001` |
-| UART prints to serial terminal                        | ModuleTest.C: PLL_UART_Test_Module() | `/evidence/MOD-TC-002` |
-| Change LED based on current state                     | ModuleTest.c: LED_FSM_Test_Module() | `/evidence/MOD-TC-003` |
-| Change state based on switch press                    | ModuleTest.c: LED_FSM_Test_Module()            | `/evidence/MOD-TC-004` |
+| Initialize PLL to 40Mhz                               | ModuleTest.c: PLL_UART_Test_Init() | `/evidence/MOD-TC-001.md` |
+| UART prints to serial terminal                        | ModuleTest.C: PLL_UART_Test_Module() | `/evidence/MOD-TC-001.md` |
+| Change LED based on current state                     | ModuleTest.c: LED_FSM_Test_Module() | `/evidence/MOD-TC-003.md` |
+| Change state based on switch press                    | ModuleTest.c: LED_FSM_Test_Module()            | `/evidence/MOD-TC-003.md` |
 | Take input from 3 ADC sensor channels                 | ModuleTest.c: ADC_SharpIR_Test_Init()       | `/evidence/MOD-TC-005.md` |
 | Print ADC output to terminal                          | ModuleTest.c: ADC_SharpIR_Test_Module()      | `/evidence/MOD-TC-005.md` |
 | Change the speed of each motor through FSM            | ModuleTest.c: PWM_Test_Speed_Changer_FSM()          | `/evidence/MOD-TC-007` |
