@@ -43,14 +43,18 @@ void ADC_One_SharpIR_Output(uint32_t adc_value) {
   UART0_OutString(sensor_value_str);
 }
 
+void ADC1_Three_SharpIR_Output(uint32_t left, uint32_t center, uint32_t right) {
+  sprintf((char*)sensor_value_str, "ADC Values (left, center, right): %d, %d, %d\n\r", left, center, right);
+  UART0_OutString(sensor_value_str);
+}
+
 // =========================================================
 //       TEST FUNCTIONS FROM ADCOneSample & WALLFOLLOWER  
 // =========================================================
 // Median function: 
 // A helper function for ReadADCMedianFilter()
 uint16_t median(uint16_t u1, uint16_t u2, uint16_t u3){
-uint16_t result;
-	
+  uint16_t result;
   if(u1>u2)
     if(u2>u3)   result=u2;     // u1>u2,u2>u3       u1>u2>u3
       else
@@ -128,7 +132,6 @@ void ReadADCIIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
 // output occasional erroneous spikes.  This is a median filter:
 // y(n) = median(x(n), x(n-1), x(n-2))
 // Assumes: ADC initialized by previously calling ADC_Init298()
-/*
 void ReadADCMedianFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8){
   //                   x(n-2)        x(n-1)
   static unsigned long ain2oldest=0, ain2middle=0;
@@ -146,4 +149,3 @@ void ReadADCMedianFilter(unsigned long *ain2, unsigned long *ain9, unsigned long
   ain2oldest = ain2middle; ain9oldest = ain9middle; ain8oldest = ain8middle;
   ain2middle = ain2newest; ain9middle = ain9newest; ain8middle = ain8newest;
 }
-*/

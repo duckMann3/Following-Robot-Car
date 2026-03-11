@@ -14,19 +14,10 @@
 #include <stdio.h>
 #include "../drivers/uart.h"
 
-//typedef struct {
-//} IR_SENSORS_t;
-
-// volatile uint32_t pot_adc_value = 0;
-	
-// volatile uint32_t ir_adc_value = 0;
-
-void ADC_Potentiometer_Read(void);
-void ADC_Potentiometer_Output(void);
-
 void ADC_One_SharpIR_Read(void);
 // void ADC_One_SharpIR_Output(void);
 void ADC_One_SharpIR_Output(uint32_t adc_value);
+void ADC1_Three_SharpIR_Output(uint32_t left, uint32_t center, uint32_t right);
 
 // =========================================================
 //       TEST FUNCTIONS FROM ADCOneSample & WALLFOLLOWER  

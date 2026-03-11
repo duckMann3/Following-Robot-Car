@@ -8,15 +8,13 @@
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 
-
 #ifndef MOTOR_CONTROLLER_H
 #define MOTOR_CONTROLLER_H
-
 #include <stdint.h>
 
-// ===========================================
-//              MOTOR TESTING CODE
-// ===========================================
+// ================================================
+//              MOTOR CONTROLLER DEFINITIONS 
+// ================================================
 /* Control Logic for Power Board:
  * PB3-0
  * Left:  PB3 (SLP'), PB2 (DIR)
@@ -24,14 +22,16 @@
  *       LEFT        RIGHT
  *   (SLP')(DIR) (SLP') (DIR)
  */
+// Direction States for Motor Controller:
 typedef enum {
     FORWARD  = 0x0F, // 1111
     BACKWARD = 0x0A, // 1010
     LEFT     = 0x0B, // 1011
-    RIGHT    = 0x0E,  // 1110
+    RIGHT    = 0x0E, // 1110
     IDLE     = 0x00
 } direction_t;
 
+// Speed Values for PWM Duty Cylce:
 typedef enum {
     STOP = 0,
     SPEED_35   = 3500,
@@ -40,9 +40,10 @@ typedef enum {
     SPEED_98   = 9800
 } speed_t;
 
+// State Machine Structure:
 typedef struct {
-    direction_t state;
-    speed_t speed[2]; // Duty cycle for PWM
+    direction_t state;  // Direction state of the motor
+    speed_t speed[2];   // Duty cycle for PWM1: left & right wheels
 } MotorController_t;
 
 #define DIRECTION               (*((volatile uint32_t *)0x4000503C))
@@ -50,12 +51,6 @@ typedef struct {
 #define GPIO_PORTB_PCTL_VALUE   0x0000FFFF
 
 void PortB_Direction_Init(void);
-
-void Romi_Chassis_Test_1(void);
-
-void PWM_Test_Speed_Changer(void);
-
-void Wall_Finder_With_Toggle(uint32_t ir_value);
 
 void Run_State_Machine(const MotorController_t* motor_controller);
 
