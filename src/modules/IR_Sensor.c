@@ -105,7 +105,9 @@ void ReadADCFIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
   unsigned long ain2newest;
   unsigned long ain9newest;
   unsigned long ain8newest;
-  ADC1_Three_Channel_InSeq2(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+  // ADC1_Three_Channel_InSeq2(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+
+  ADC_In298(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
   *ain2 = (ain2newest + ain2previous)/2;
   *ain9 = (ain9newest + ain9previous)/2;
   *ain8 = (ain8newest + ain8previous)/2;
@@ -122,7 +124,9 @@ void ReadADCIIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
   unsigned long ain2newest;
   unsigned long ain9newest;
   unsigned long ain8newest;
-  ADC1_Three_Channel_InSeq2(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+  // ADC1_Three_Channel_InSeq2(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+
+  ADC_In298(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
   *ain2 = filter2previous = (ain2newest + filter2previous)/2;
   *ain9 = filter9previous = (ain9newest + filter9previous)/2;
   *ain8 = filter8previous = (ain8newest + filter8previous)/2;

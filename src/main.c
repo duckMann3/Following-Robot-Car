@@ -35,8 +35,6 @@ extern void WaitForInterrupt(void);
 // ==========================================================
 //      TEST FUNCTIONS (TRANSFER & MODIFY IN MODULETESTS.C)
 // ==========================================================
-volatile uint32_t motor_speed = 0;
-volatile uint32_t wall_follower_ir_value = 0;
 FOLLOWER_STATES led_fsm_state = INACTIVE;
 
 void System_Init(void);
@@ -44,21 +42,13 @@ void System_Init(void);
   volatile adc_readings_t adc_values;
 int main(void){	
   System_Init();
-  LED = WHITE;
-  Variable_Delay(10);
-  // volatile uint32_t ir_adc_value = 0;
-  // uint32_t left = 0;
-  // uint32_t right = 0;
-  // uint32_t center = 0;
-  // Variable_Delay(10);
-  // PWM_Test_Speed_Changer();
-  // Romi_Chassis_Test_1();
-  ADC_Init298();        // initialize ADC to sample AIN2 (PE1), AIN9 (PE4), AIN8 (PE5)
+  // =========== ADC Test: ===================
+  // ADC_Init298();        // initialize ADC to sample AIN2 (PE1), AIN9 (PE4), AIN8 (PE5)
   while(1){
-    // ReadADCMedianFilter(&ahead, &frwdright, &frwdleft);
-    ADC_In298(&ahead, &frwdright, &frwdleft);
-    ADC1_Three_SharpIR_Output(frwdleft, ahead, frwdright);
-		Variable_Delay(10);
+    // =========== ADC Test: ===================
+    // ADC_In298(&ahead, &frwdright, &frwdleft);
+    // ADC1_Three_SharpIR_Output(frwdleft, ahead, frwdright);
+    // Variable_Delay(10);
     // ============ SHARP IR TESTING ============:
     // ADC_One_SharpIR_Read();
     // ir_adc_value = ADC1_Single_Channel_InSeq2();
@@ -77,15 +67,6 @@ int main(void){
     // ============================================================
     //          COMMENTED OUT TEST CODE FOR MOTOR CONTROLLER  
     // ============================================================
-    // if(led_fsm_state == INACTIVE) {
-    //   Stop_Both_Wheels();
-    // } else {
-    //   Start_Both_Wheels();
-    // }
-    // LED_State_Control(led_fsm_state);
-    // Romi_Chassis_Test_1();
-    // wall_follower_ir_value = ADC1_InSeq2();
-    // Wall_Finder_With_Toggle(wall_follower_ir_value);
   }
 }
 // ===================================

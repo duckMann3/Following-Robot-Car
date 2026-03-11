@@ -69,7 +69,6 @@ uint32_t ADC1_Single_Channel_InSeq2(void) {
 void ADC1_Three_Channel_InSeq2_Test(uint32_t* left, uint32_t* center, uint32_t* right) {
 	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
 	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
-	// result = ADC1_SSFIFO2_R & READ_12_BIT; // Read 12-bit result (left sensor value)
 	
 	*center = ADC1_SSFIFO2_R & 0xFFF;
 	*right  = ADC1_SSFIFO2_R & 0xFFF;

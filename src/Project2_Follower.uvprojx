@@ -486,14 +486,14 @@
           <GroupName>src</GroupName>
           <Files>
             <File>
-              <FileName>main.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\main.c</FilePath>
-            </File>
-            <File>
               <FileName>startup.s</FileName>
               <FileType>2</FileType>
               <FilePath>.\startup.s</FilePath>
+            </File>
+            <File>
+              <FileName>ModuleTest.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ModuleTest.c</FilePath>
             </File>
           </Files>
         </Group>

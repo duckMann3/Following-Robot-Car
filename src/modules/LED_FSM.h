@@ -25,4 +25,6 @@ void LED_State_Control(FOLLOWER_STATES State);
 
 void LED_State_Toggle_Handler(FOLLOWER_STATES* State);
 
+void LED_State_Output(FOLLOWER_STATES State);
+
 #endif
