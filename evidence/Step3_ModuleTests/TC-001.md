@@ -1,0 +1,1 @@
+[ADC Reading](https://drive.google.com/file/d/1ZH71GDNkBTnJmocbOIzEkFzHKc8uZHDL/view?usp=sharing)
