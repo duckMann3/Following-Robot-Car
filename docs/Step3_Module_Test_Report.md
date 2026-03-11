@@ -22,8 +22,8 @@
 | Change state based on switch press                    | ModuleTest.c: LED_FSM_Test_Module()            | `/evidence/MOD-TC-003.md` |
 | Take input from 3 ADC sensor channels                 | ModuleTest.c: ADC_SharpIR_Test_Init()       | `/evidence/MOD-TC-005.md` |
 | Print ADC output to terminal                          | ModuleTest.c: ADC_SharpIR_Test_Module()      | `/evidence/MOD-TC-005.md` |
-| Change the speed of each motor through FSM            | ModuleTest.c: PWM_Test_Speed_Changer_FSM()          | `/evidence/MOD-TC-007` |
-| Go through each speed state                           | ModuleTest.c: PWM_Test_Speed_Changer_FSM()          | `/evidence/MOD-TC-008` |
+| Change the speed of each motor through FSM            | ModuleTest.c: PWM_Test_Speed_Changer_FSM()          | `/evidence/MOD-TC-007.md` |
+| Go through each speed state                           | ModuleTest.c: PWM_Test_Speed_Changer_FSM()          | `/evidence/MOD-TC-007.md` |
 | Show different movement states of the motors          | ModuleTest.c: PWM_Test_Direction_FSM()        | `/evidence/MOD-TC-009` |
 | Go through the different FSM states for motor control | ModuleTest.c: PWM_Test_Direction_FSM()         | `/evidence/MOD-TC_010` |
 | Switch case statement for different mode states       | ModuleTest.c: Mode_Control_Test_Module()       | `/evidence/MOD-TC-011` |
