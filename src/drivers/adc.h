@@ -15,10 +15,11 @@
 #include "../tm4c123gh6pm.h"
 
 typedef struct {
-    uint32_t left;
-    uint32_t center;
-    uint32_t right;
-} IR_SENSORS_t;
+    uint32_t ir_value[3];
+    // Where ir_value[0] = center, 
+    //       ir_value[1] = right, 
+    //       ir_value[2] = left 
+} adc_readings_t;
 
 //=========================================
 //        PORTE REGISTER MASKS & VALUES 
@@ -29,8 +30,6 @@ typedef struct {
 //        ADC1 REGISTER MASKS & VALUES 
 //=========================================
 #define READ_12_BIT               0xFFF
-#define READ_8_BIT                0xFF
-#define READ_4_BIT                0xF
 #define ADC1_ACTIVATE_SS2         0x00000004
 #define ADC1_SAMPLE_SEQUENCE_MASK 0x00000004
 #define ADC1_CONFIGURE_125KSPS    0x00000300
@@ -50,9 +49,6 @@ typedef struct {
 #define ADC0_CONFIGURE_125KSPS    0x00000300
 #define ADC_END_INTRPT_SET        0x00000006
 
-typedef struct {
-    uint32_t ir_value[3];
-} adc_readings_t;
 
 void PortE_Sharp_IR_Init(void);
 
@@ -61,11 +57,11 @@ void ADC1_SharpIR_Seq2_Init(void);
 void ADC1_SharpIR_Seq2_Enable(void);
 void ADC1_SharpIR_Seq2_Disable(void);
 uint32_t ADC1_Single_Channel_InSeq2(void);
-uint32_t ADC1_Three_Channel_InSeq2(unsigned long* left, unsigned long* center, unsigned long* right);
-
+void ADC1_Three_Channel_InSeq2_Test(uint32_t* left, uint32_t* center, uint32_t* right);
+void ADC1_Three_Channel_InSeq2(adc_readings_t* readings);
 // uint32_t ADC1_Three_Channel_InSeq2(adc_readings_t* readings); {
 
-void ADC0_Potentiometer_Seq3_Ch0(void);
-uint32_t ADC0_InSeq3(void);
+void ADC_Init298(void);
+void ADC_In298(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8);
 
 #endif
