@@ -15,17 +15,26 @@
 
 | Normal Test Cases                                     | Responsible Module | Module Test Evidence |
 |-------------------------------------------------------|--------------------|----------------------|
-| Initialize PLL to 40Mhz                               | PLL_UART           | '/evidence/MOD-TC-001' |
-| UART prints to serial terminal                        | PLL_UART           | '/evidence/MOD-TC-002' |
-| Change LED based on current state                     | LED_FSM            | '/evidence/MOD-TC-003' |
-| Change state based on switch press                    | LED_FSM            | '/evidence/MOD-TC-004' |
-| Take input from 3 ADC sensor channels                 | ADC_SHARP_IR       | '/evidence/MOD-TC-005.md' |
-| Print ADC output to terminal                          | ADC_SHARP_IR       | '/evidence/MOD-TC-005.md' |
-| Change the speed of each motor through FSM            | PWM_SPEED          | '/evidence/MOD-TC-007' |
-| Go through each speed state                           | PWM_SPEED          | '/evidence/MOD-TC-008' |
-| Show different movement states of the motors          | DIR_CONTROL        | '/evidence/MOD-TC-009' |
-| Go through the different FSM states for motor control | DIR_CONTROL        | '/evidence/MOD-TC_010' |
-| Switch case statement for different mode states       | MODE_CONTROL       | '/evidence/MOD-TC-011' |
-| Change state based on initial_state value             | MODE_CONTROL       | '/evidence/MOD-TC-012' |
+| Initialize PLL to 40Mhz                               | PLL_UART           | `/evidence/MOD-TC-001` |
+| UART prints to serial terminal                        | PLL_UART           | `/evidence/MOD-TC-002` |
+| Change LED based on current state                     | LED_FSM            | `/evidence/MOD-TC-003` |
+| Change state based on switch press                    | LED_FSM            | `/evidence/MOD-TC-004` |
+| Take input from 3 ADC sensor channels                 | ADC_SHARP_IR       | `/evidence/MOD-TC-005.md` |
+| Print ADC output to terminal                          | ADC_SHARP_IR       | `/evidence/MOD-TC-005.md` |
+| Change the speed of each motor through FSM            | PWM_SPEED          | `/evidence/MOD-TC-007` |
+| Go through each speed state                           | PWM_SPEED          | `/evidence/MOD-TC-008` |
+| Show different movement states of the motors          | DIR_CONTROL        | `/evidence/MOD-TC-009` |
+| Go through the different FSM states for motor control | DIR_CONTROL        | `/evidence/MOD-TC_010` |
+| Switch case statement for different mode states       | MODE_CONTROL       | `/evidence/MOD-TC-011` |
+| Change state based on initial_state value             | MODE_CONTROL       | `/evidence/MOD-TC-012` |
 
 ### Edge Case Tests
+
+| Edge Test Cases                      | Responsible Module | Module Test Evidence      |
+|--------------------------------------|--------------------|---------------------------|
+| Configured improper initialization   | PLL_UART           | `/evidence/MOD-TC-001`    |
+| Default to STOP_MOTOR LED state      | LED_FSM            | `/evidence/MOD-TC-002`    |
+| No readings on Sharp IR sensor       | ADC_SHARP_IR       | `/evidence/MOD-TC-005.md` |
+| FSM doesn't go through each speed    | PWM_SPEED          | `/evidence/MOD-TC-004`    |
+| FSM doesn't go through each movement | DIR_CONTROL        | `/evidence/MOD-TC-005`    |
+| Default to Stop_Both_Wheels() state  | MODE_CONTROL       | `/evidence/MOD-TC-006`    |

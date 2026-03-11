@@ -29,6 +29,9 @@ void LED_State_Control(FOLLOWER_STATES State) {
       case ACTIVE_MODE_2:
         LED = GREEN;
         break;
+      default:
+        LED = PURPLE;
+        break;
     }
 }
 
@@ -60,6 +63,9 @@ void LED_State_Output(FOLLOWER_STATES State) {
         break;
       case ACTIVE_MODE_2:
         sprintf((char*)led_state_str, "The current state is MODE 2\n\r");
+        break;
+      default:
+        sprintf((char*)led_state_str, "The current state is STOP_MOTOR\n\r");
         break;
   }
   UART0_OutString(led_state_str);

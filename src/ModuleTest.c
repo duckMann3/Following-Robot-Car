@@ -239,6 +239,8 @@ void Mode_Control_Test_Module(void) {
     case ACTIVE_MODE_2:
       Wall_Follower_Test();
       break;
+    default:
+      Stop_Both_Wheels();
   }
 }         
 void Object_Follower_Test(void) {
