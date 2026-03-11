@@ -180,6 +180,37 @@ void PWM_Test_Direction_FSM(void) {
   Run_State_Machine(&motor_controller);
   Variable_Delay(5);
 
+  // Left Pivot
+  motor_controller = (MotorController_t){LEFT, {STOP, SPEED_60}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(5);
+
+  // Right Pivot
+  motor_controller = (MotorController_t){RIGHT, {SPEED_60, STOP}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(5);
+
+  // Backward Left Turn
+  motor_controller = (MotorController_t){~LEFT, {SPEED_35, SPEED_60}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(5);
+
+  // Backward Right Turn
+  motor_controller = (MotorController_t){~RIGHT, {SPEED_60, SPEED_35}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(5);
+
+  // Backward Left Pivot
+  motor_controller = (MotorController_t){~LEFT, {STOP, SPEED_60}};
+  Run_State_Machine(&motor_controller)
+  Variable_Delay(5);
+
+  // Backward Right Pivot
+  motor_controller = (MotorController_t){~RIGHT, {SPEED_60, STOP}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(5);
+
+  // Stop
   motor_controller = (MotorController_t){IDLE, {STOP, STOP}};
   Run_State_Machine(&motor_controller);
   Variable_Delay(5);
