@@ -26,8 +26,8 @@ void QEI0_Direction_Control(void);
 void QEI1_Direction_Control(void);
 uint8_t QEI0_Get_Direction(void);
 uint8_t QEI1_Get_Direction(void);
-uint8_t QEI0_Get_Position(void);
-uint8_t QEI1_Get_Position(void);
+uint32_t QEI0_Get_Position(void);
+uint32_t QEI1_Get_Position(void);
 // bool QEI0_Get_Maximum_Position(void);
 // bool QEI1_Get_Maximum_Position(void);
 

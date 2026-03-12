@@ -19,15 +19,18 @@ void QEI0_PortD_Init(void) {
      * Phase A: PD6
      * Phase B: PD7
      */
-	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R2; // Activate System Clock Port C
-	while((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R2) == 0) {}
+	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R3; // Activate System Clock Port D
+	while((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R3) == 0) {}
 	
+	GPIO_PORTD_LOCK_R   =  GPIO_LOCK_KEY;            // Unlock PortD
+	GPIO_PORTD_CR_R	   |=  GPIO_PORTD_PHASE_A0B0; // Allow Changes to PD3, PD6, PD7
 	GPIO_PORTD_AMSEL_R &= ~GPIO_PORTD_PHASE_A0B0; // Disable Analog
 	GPIO_PORTD_AFSEL_R |=  GPIO_PORTD_PHASE_A0B0; // Enable Alternate Function
 	GPIO_PORTD_DEN_R   |=  GPIO_PORTD_PHASE_A0B0; // Set Digital Enable
 	GPIO_PORTD_DIR_R   &= ~GPIO_PORTD_PHASE_A0B0; // Set as Input
+	GPIO_PORTD_PUR_R   |=  GPIO_PORTD_PHASE_A0B0; // Enable Pull-Up Resistors
 	// Set PCTL to QE1 (Function 6):
-	GPIO_PORTD_PCTL_R  =  (GPIO_PORTD_PCTL_R & 0xFF00FFFF) | 0x660006000;
+	GPIO_PORTD_PCTL_R  =  (GPIO_PORTD_PCTL_R & 0x00FF0FFF) | 0x66006000;
 }
 
 void QEI1_PortC_Init(void) {
@@ -36,8 +39,8 @@ void QEI1_PortC_Init(void) {
      * Phase A: PC5
      * Phase B: PC6
      */
-	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R3; // Activate System Clock Port C
-	while((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R3) == 0) {}
+	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R2; // Activate System Clock Port C
+	while((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R2) == 0) {}
 
 	GPIO_PORTC_LOCK_R  =   GPIO_LOCK_KEY;            // Unlock PortC
 	GPIO_PORTC_CR_R    |=  GPIO_PORTC_PHASE_A1B1;  // Allow Changes to PC4-6
@@ -46,13 +49,19 @@ void QEI1_PortC_Init(void) {
 	GPIO_PORTC_DEN_R   |=  GPIO_PORTC_PHASE_A1B1;  // Set Digital Enable
 	GPIO_PORTC_DIR_R   &= ~GPIO_PORTC_PHASE_A1B1;  // Set as Input
 	// Set PCTL to QE1 (Function 6):
-	GPIO_PORTC_PCTL_R  =  (GPIO_PORTC_PCTL_R & 0xFF00FFFF) | 0x066600000;
+	GPIO_PORTC_PCTL_R  =  (GPIO_PORTC_PCTL_R & 0xFF00FFFF) | 0x06660000;
 }
 
 void QEIM0_Motor_1_Init(void) {
     SYSCTL_RCGCQEI_R |= SYSCTL_RCGCQEI_R0; // Activate QEI Module 0
     while((SYSCTL_RCGCQEI_R & SYSCTL_RCGCQEI_R0) == 0) {}
-	QEI0_CTL_R |= (QEI_CTL_ENABLE|QEI_CTL_SWAP|QEI_CTL_SIGMODE);
+	QEI0_CTL_R &= ~QEI_CTL_ENABLE; // Disable QEI0 before configuration
+	QEI0_MAXPOS_R = 0xFFFFFFFF;    // Set maximum position (resolution)
+	QEI0_POS_R = 0; 			   // Initialize position to 0
+	
+	QEI0_CTL_R |= QEI_CTL_FILTEN; // Enable digital filter
+	QEI0_CTL_R |= QEI_CTL_SIGMODE; // Set signal mode (quadrature)
+	QEI0_CTL_R |= QEI_CTL_ENABLE; // Disable QEI0 before configuration
 }
 
 void QEIM1_Motor_2_Init(void) {
@@ -70,32 +79,28 @@ void QEI1_Direction_Control(void) {
 }
 
 uint8_t QEI0_Get_Direction(void) {
-	// Consider writing error conditional too...
-	return QEI0_STAT_R & QEI_STAT_DIRECTION;
+	return (QEI0_STAT_R & QEI_STAT_DIRECTION) ? 1 : 0; // Return 1 for forward, 0 for reverse
 }
 
 uint8_t QEI1_Get_Direction(void) {
-	// Consider writing error conditional too...
-	return QEI1_STAT_R & QEI_STAT_DIRECTION;
+	return (QEI1_STAT_R & QEI_STAT_DIRECTION) ? 1 : 0;
 }
 
-uint8_t QEI0_Get_Position(void) {
-	// But what is QEI_POS_S????
-	return QEI0_POS_R & QEI_POS_M; // Current Position Integer Value
+uint32_t QEI0_Get_Position(void) {
+	return QEI0_POS_R; // & QEI_POS_M; // Current Position Integer Value
 }
 
-uint8_t QEI1_Get_Position(void) {
-	// But what is QEI_POS_S????
-	return QEI1_POS_R & QEI_POS_M; // Current Position Integer Value
+uint32_t QEI1_Get_Position(void) {
+	return QEI1_POS_R; // Current Position Integer Value
 }
 
-bool QEI0_Get_Position(void) {
-	// But what is QEI_POS_S????
-	return (QEI0_MAXPOS_R & QEI_MAXPOS_M); // Current Position Integer Value
-}
-
-bool QEI1_Get_Position(void) {
-	// But what is QEI_POS_S????
-	return (QEI1_MAXPOS_R & QEI_MAXPOS_M); // Current Position Integer Value
-}
+// bool QEI0_Get_Position(void) {
+// 	// But what is QEI_POS_S????
+// 	return (QEI0_MAXPOS_R & QEI_MAXPOS_M); // Current Position Integer Value
+// }
+// 
+// bool QEI1_Get_Position(void) {
+// 	// But what is QEI_POS_S????
+// 	return (QEI1_MAXPOS_R & QEI_MAXPOS_M); // Current Position Integer Value
+// }
 

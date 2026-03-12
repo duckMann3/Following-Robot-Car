@@ -480,6 +480,16 @@
               <FileType>5</FileType>
               <FilePath>.\drivers\adc.h</FilePath>
             </File>
+            <File>
+              <FileName>qei.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\drivers\qei.c</FilePath>
+            </File>
+            <File>
+              <FileName>qei.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\drivers\qei.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

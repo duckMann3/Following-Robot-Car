@@ -13,31 +13,6 @@
 
 output_string sensor_value_str;
 
-// void ADC_Potentiometer_Read(void) {
-//   pot_adc_value = ADC0_InSeq3();
-//   if(pot_adc_value > 2048) {
-//     LED = GREEN;
-//   } else {
-//     LED = RED;
-//   }
-//   ADC_Potentiometer_Output();
-// }
- 
-// void ADC_Potentiometer_Output(void) {
-//   sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", pot_adc_value);
-//   UART0_OutString(sensor_value_str);
-//}
-
-void ADC_One_SharpIR_Read(void) {
-  // ir_adc_value = ADC1_Single_Channel_InSeq2();
-  // if(ir_adc_value > 2048) {
-  //   LED = GREEN;
-  // } else {
-  //   LED = RED;
-  // }
-  // ADC_One_SharpIR_Output();
-}
-
 void ADC_One_SharpIR_Output(uint32_t adc_value) {
   sprintf((char*)sensor_value_str, "ADC Value: %d\n\r", adc_value);
   UART0_OutString(sensor_value_str);
