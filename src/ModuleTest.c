@@ -166,13 +166,6 @@ void PLL_UART_Test_Init(void) {
 void LED_FSM_Test_Module(void) {
   LED_State_Control(State); 
 }
-void GPIOPortF_Handler(void) {
-  Simple_Btn_Debounce();
-  LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
-  LED_State_Output(State);
-  Variable_Delay(5);
-  SW_Intrpt_Clear();
-}
 void LED_FSM_Test_Init(void) {
   PLL_Init();
   UART0_Init();
@@ -480,3 +473,18 @@ void QEI_Encoder_Test_Init(void) {
   // QEIM1_Motor_2_Init();
 }
 #endif
+
+void GPIOPortF_Handler(void) {
+  Simple_Btn_Debounce();
+  #if defined(TEST_2_LED_FSM)
+    LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
+    Variable_Delay(5);
+  #endif
+  #if defined(TEST_6_MODE_CONTROL)
+    LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
+    Variable_Delay(5);
+  #endif
+  LED_State_Control(State); 
+  switch_mode = true;
+  SW_Intrpt_Clear();
+}
