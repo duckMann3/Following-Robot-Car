@@ -91,6 +91,7 @@ extern void EnableInterrupts(void);
 extern void WaitForInterrupt(void);
 
 FOLLOWER_STATES State = INACTIVE; // Initial state for LED FSM test
+bool switch_mode = false; // Flag to indicate mode switching in Mode Control test
 int main(void){
   System_Init();
   LED = WHITE;
@@ -321,58 +322,118 @@ void Mode_Control_Test_Module(void) {
   }
 }         
 void Object_Follower_Test(void) {
-  static adc_readings_t readings;
-  ADC1_Three_Channel_InSeq2(&readings);
-  ReadADCMedianFilter(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
-  if(readings.ir_value[0] < 2000) { // If object is close to center sensor, move forward
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);
-  } else if (readings.ir_value[1] < 2000) { // If object is close to right sensor, turn right
-    MotorController_t motor_controller = {RIGHT, {SPEED_60, SPEED_35}};
-    Run_State_Machine(&motor_controller);
-  } else if (readings.ir_value[2] < 2000) { // If object is close to left sensor, turn left
-    MotorController_t motor_controller = {LEFT, {SPEED_35, SPEED_60}};
-    Run_State_Machine(&motor_controller);
-  } else { // If no object is detected, stop
-    Stop_Both_Wheels();
-  }
-  ADC1_Three_SharpIR_Output(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
+  MotorController_t motor_controller;
+  bool flag;
+  unsigned long left, center, right;
+  ADC_In298(&center, &right, &left);
+  ReadADCMedianFilter(&center, &right, &left);
+  // ADC1_Three_SharpIR_Output(left, center, right);
+  Variable_Delay(2);
 
-}
+static long prev_center = 0;
+  long delta = prev_center - center;
+  if(delta < -800) {
+    flag = true; 
+  } 
+  prev_center = center;
+  // Forward
+  if(center < 2000 && flag) {
+      motor_controller = (MotorController_t){FORWARD, {800, 800}};
+      Run_State_Machine(&motor_controller);
+      Variable_Delay(10);
+  }   
+
+// Forward
+  // motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 2500}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 2500}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  Stop_Both_Wheels();
+
+
+//   if(readings.ir_value[0] < 2000) { // If object is close to center sensor, move forward
+//     MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
+//     Run_State_Machine(&motor_controller);
+//   } else if (readings.ir_value[1] < 2000) { // If object is close to right sensor, turn right
+//     MotorController_t motor_controller = {RIGHT, {SPEED_60, SPEED_35}};
+//     Run_State_Machine(&motor_controller);
+//   } else if (readings.ir_value[2] < 2000) { // If object is close to left sensor, turn left
+//     MotorController_t motor_controller = {LEFT, {SPEED_35, SPEED_60}};
+//     Run_State_Machine(&motor_controller);
+//   } else { // If no object is detected, stop
+//     Stop_Both_Wheels();
+//   }
+//   ADC1_Three_SharpIR_Output(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
+
+// }
 void Wall_Follower_Test(void) {
-  adc_readings_t readings;
-  ADC1_Three_Channel_InSeq2(&readings);
-  ReadADCMedianFilter(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
-  if(readings.ir_value[1] > 2000) {   // If wall NOT in front & wall to the right
-    if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
-    } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
-      MotorController_t motor_controller = {FORWARD, {STOP, SPEED_60}};
+  MotorController_t motor_controller;
+  unsigned long left, center, right;
+  ADC_In298(&center, &right, &left);
+  ReadADCMedianFilter(&center, &right, &left);
+  // ADC1_Three_SharpIR_Output(left, center, right);
+  Variable_Delay(2);
+
+  // Forward
+  if(left > 3000) {
+      if(center < 3000) {
+        motor_controller = (MotorController_t){FORWARD, {800, 800}};
+        Run_State_Machine(&motor_controller);
+        Variable_Delay(10);
+    } else {
+      motor_controller = (MotorController_t){RIGHT, {800, 800}};
+      Run_State_Machine(&motor_controller);
+      Variable_Delay(10);
     }
-    Run_State_Machine(&motor_controller);   
-    Variable_Delay(15);
-  } else if(readings.ir_value[1] < 2000) { // If wall NOT in front & NO wall to the right
-    MotorController_t motor_controller = {FORWARD, {STOP, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-    Variable_Delay(15);
   }
+
+  // motor_controller = (MotorController_t){BACKWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){BACKWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // if(readings.ir_value[1] > 2000) {   // If wall NOT in front & wall to the right
+  //   if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
+  //     MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
+  //   } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
+  //     MotorController_t motor_controller = {FORWARD, {STOP, SPEED_60}};
+  //   }
+  //   Run_State_Machine(&motor_controller);   
+  //   Variable_Delay(15);
+  // } else if(readings.ir_value[1] < 2000) { // If wall NOT in front & NO wall to the right
+  //   MotorController_t motor_controller = {FORWARD, {STOP, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);   
+  //   MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);   
+  //   Variable_Delay(15);
+  // }
   
-  if(readings.ir_value[2] > 2000) { // If wall NOT in front & wall to the left
-    if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
-    } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, STOP}};
-    }
-    Run_State_Machine(&motor_controller);   
-    Variable_Delay(15);
-  } else if (readings.ir_value[2] < 2000) {
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, STOP}};
-    Run_State_Machine(&motor_controller);   
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-  } else { // If no wall is detected, stop
+  // if(readings.ir_value[2] > 2000) { // If wall NOT in front & wall to the left
+  //   if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
+  //     MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
+  //   } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
+  //     MotorController_t motor_controller = {FORWARD, {SPEED_60, STOP}};
+  //   }
+  //   Run_State_Machine(&motor_controller);   
+  //   Variable_Delay(15);
+  // } else if (readings.ir_value[2] < 2000) {
+  //   MotorController_t motor_controller = {FORWARD, {SPEED_35, STOP}};
+  //   Run_State_Machine(&motor_controller);   
+  //   MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);   
+  // } else { // If no wall is detected, stop
     Stop_Both_Wheels();
   }
 }
