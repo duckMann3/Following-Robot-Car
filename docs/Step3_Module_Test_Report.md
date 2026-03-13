@@ -26,16 +26,16 @@
 | Go through each speed state                           | ModuleTest.c: PWM_Test_Speed_Changer_FSM()          | `/evidence/MOD-TC-007.md` |
 | Show different movement states of the motors          | ModuleTest.c: PWM_Test_Direction_FSM()        | `/evidence/MOD-TC-009.md` |
 | Go through the different FSM states for motor control | ModuleTest.c: PWM_Test_Direction_FSM()         | `/evidence/MOD-TC_009.md` |
-| Switch case statement for different mode states       | ModuleTest.c: Mode_Control_Test_Module()       | `/evidence/MOD-TC-011` |
-| Change state based on initial_state value             | ModuleTest.c: Mode_Control_Test_Module()      | `/evidence/MOD-TC-012` |
+| Switch case statement for different mode states       | ModuleTest.c: Mode_Control_Test_Module()       | `/evidence/MOD-TC-011.md` |
+| Change state based on initial_state value             | ModuleTest.c: Mode_Control_Test_Module()      | `/evidence/MOD-TC-011.md` |
 
 ### Edge Case Tests
 
 | Edge Test Cases                      | Responsible Module | Module Test Evidence      |
 |--------------------------------------|--------------------|---------------------------|
-| Configured improper initialization   | ModuleTest.c: PLL_UART_Test_Init()           | `/evidence/MOD-TC-001`    |
-| Default to STOP_MOTOR LED state      | ModuleTest.c: LED_FSM_Test_Module()            | `/evidence/MOD-TC-002`    |
+| Configured improper initialization   | ModuleTest.c: PLL_UART_Test_Init()           | `/evidence/MOD-TC-001.md`    |
+| Default to STOP_MOTOR LED state      | ModuleTest.c: LED_FSM_Test_Module()            | `/evidence/MOD-TC-003.md`    |
 | No readings on Sharp IR sensor       | ModuleTest.c: ADC_SharpIR_Test_Module()       | `/evidence/MOD-TC-005.md` |
-| FSM doesn't go through each speed    | ModuleTest.c: PWM_Test_Speed_Changer_FSM()         | `/evidence/MOD-TC-004`    |
-| FSM doesn't go through each movement | ModuleTest.c: PWM_Test_Direction_FSM()        | `/evidence/MOD-TC-005`    |
-| Default to Stop_Both_Wheels() state  | ModuleTest.c: Mode_Control_Test_Module()       | `/evidence/MOD-TC-006`    |
+| FSM doesn't go through each speed    | ModuleTest.c: PWM_Test_Speed_Changer_FSM()         | `/evidence/MOD-TC-007.md`    |
+| FSM doesn't go through each movement | ModuleTest.c: PWM_Test_Direction_FSM()        | `/evidence/MOD-TC-009.md`    |
+| Default to Stop_Both_Wheels() state  | ModuleTest.c: Mode_Control_Test_Module()       | `/evidence/MOD-TC-011.md`    |
