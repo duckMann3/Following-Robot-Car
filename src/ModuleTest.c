@@ -14,6 +14,7 @@
 // Drivers
 #include <stdint.h>
 #include <stdio.h>
+#include <stdbool.h>
 #include "drivers/system_clock.h"
 #include "drivers/timers.h"
 #include "drivers/gpio.h"
@@ -33,8 +34,8 @@
 // #define TEST_3_ADC_SHARP_IR
 // #define TEST_4_SPEED_CONTROLLER
 // #define TEST_5_DIRECTION_CONTROLLER
-// #define TEST_6_MODE_CONTROL
-#define TEST_7_QEI_ENCODER
+#define TEST_6_MODE_CONTROL
+// #define TEST_7_QEI_ENCODER
 //#define TEST_8_PID_Controller
 // ====================================================
 //              FUNCTIONS PROTOTYPES
@@ -68,11 +69,12 @@ void Speed_Controller_Test_Init(void);       // Use to init Speed Controller mod
 #if defined(TEST_5_DIRECTION_CONTROLLER)
 void Direction_Controller_Test_Module(void); // Use to init Direction Controller module for testing
 void PWM_Test_Direction_FSM(void);           // Use to test changing direction of motor using PWM
+void PWM_Test_Direction_FSM_2(void);         // Use to test changing direction of motor using PWM (updated version)
 void Direction_Controller_Test_Init(void);   // Use to init Direction Controller module for testing
 #endif
 // Test Module 6:
 #if defined(TEST_6_MODE_CONTROL)
-void Mode_control_Test_Module(void);         // Use to init Mode Control module for testing
+void Mode_Control_Test_Module(void);         // Use to init Mode Control module for testing
 void Object_Follower_Test(void);            // Use to test Object Follower mode in Mode Control module
 void Wall_Follower_Test(void);              // Use to test Wall Follower mode in Mode Control module
 void Mode_Control_Test_Init(void);           // Use to init Mode Control module for testing
@@ -91,9 +93,9 @@ extern void EnableInterrupts(void);
 extern void WaitForInterrupt(void);
 
 FOLLOWER_STATES State = INACTIVE; // Initial state for LED FSM test
+bool switch_mode = false; // Flag to indicate mode switching in Mode Control test
 int main(void){
   System_Init();
-  LED = WHITE;
 
   while(1){
     // Call individual module test functions here
@@ -113,7 +115,7 @@ int main(void){
       Direction_Controller_Test_Module();
     #endif
     #if defined(TEST_6_MODE_CONTROL)
-      Mode_control_Test_Module();
+      Mode_Control_Test_Module();
     #endif
     #if defined(TEST_7_QEI_ENCODER)
       QEI_Encoder_Test_Module();
@@ -129,6 +131,9 @@ void System_Init(void){
   #if defined(TEST_2_LED_FSM)
     LED_FSM_Test_Init();
   #endif	
+  #if defined(TEST_3_ADC_SHARP_IR)
+    ADC_SharpIR_Test_Init();
+  #endif
   #if defined(TEST_4_SPEED_CONTROLLER)
     Speed_Controller_Test_Init();
   #endif	
@@ -165,13 +170,7 @@ void PLL_UART_Test_Init(void) {
 void LED_FSM_Test_Module(void) {
   LED_State_Control(State); 
 }
-void GPIOPortF_Handler(void) {
-  Simple_Btn_Debounce();
-  LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
-  LED_State_Output(State);
-  Variable_Delay(5);
-  SW_Intrpt_Clear();
-}
+
 void LED_FSM_Test_Init(void) {
   PLL_Init();
   UART0_Init();
@@ -183,14 +182,20 @@ void LED_FSM_Test_Init(void) {
 
 #if defined(TEST_3_ADC_SHARP_IR)
 void ADC_SharpIR_Test_Module(void) {
-  uint32_t left, center, right;
-  ADC1_Three_Channel_InSeq2_Test(&left, &center, &right);
+  // uint32_t left, center, right;
+  unsigned long left, center, right;
+  // ADC1_Three_Channel_InSeq2_Test(&left, &center, &right);
+  ADC_In298(&center, &right, &left);
   ADC1_Three_SharpIR_Output(left, center, right);
+  Variable_Delay(2);
 }
 void ADC_SharpIR_Test_Init(void) {
+  PLL_Init();
+  UART0_Init();
   PortF_Switch_LED_Init();
   PortE_Sharp_IR_Init();
-  ADC1_SharpIR_Seq2_Init();
+  ADC_Init298(); // Initialize ADC0 for potentiometer and IR sensor testing
+  // ADC1_SharpIR_Seq2_Init();
 }
 #endif
 
@@ -238,7 +243,29 @@ void Speed_Controller_Test_Init(void) {
 
 #if defined(TEST_5_DIRECTION_CONTROLLER)
 void Direction_Controller_Test_Module(void) {
-  PWM_Test_Direction_FSM();
+  PWM_Test_Direction_FSM_2();
+}
+void PWM_Test_Direction_FSM_2(void) {
+  MotorController_t motor_controller;
+  LED = GREEN;
+  Start_Both_Wheels();
+  // Forward
+  motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(10);
+  motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(10);
+  motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(10);
+  motor_controller = (MotorController_t){FORWARD, {800, 2500}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(10);
+  motor_controller = (MotorController_t){FORWARD, {800, 2500}};
+  Run_State_Machine(&motor_controller);
+  Variable_Delay(10);
+  Stop_Both_Wheels();
 }
 void PWM_Test_Direction_FSM(void) {
   MotorController_t motor_controller;
@@ -303,86 +330,149 @@ void Direction_Controller_Test_Init(void) {
 
 #if defined(TEST_6_MODE_CONTROL)
 void Mode_Control_Test_Module(void) {
-  static FOLLOWER_STATES initial_state = INACTIVE;
-  LED_State_Control(initial_state); 
-  LED_State_Toggle_Handler(&initial_state); // Note replace with GPIOPortF_Handler()
-  switch(initial_state) {
-    case INACTIVE:
-      Stop_Both_Wheels();
-      break;
-    case ACTIVE_MODE_1:
-      Object_Follower_Test();
-      break;
-    case ACTIVE_MODE_2:
-      Wall_Follower_Test();
-      break;
-    default:
-      Stop_Both_Wheels();
+  LED_State_Control(State); 
+  Variable_Delay(20);
+  if(switch_mode) {
+    switch(State) {
+      case INACTIVE:
+        Stop_Both_Wheels();
+        switch_mode = false; // Reset switch mode after handling
+        break;
+      case ACTIVE_MODE_1:
+        Object_Follower_Test();
+        break;
+      case ACTIVE_MODE_2:
+        Wall_Follower_Test();
+        break;
+      default:
+        Stop_Both_Wheels();
+    }
   }
 }         
 void Object_Follower_Test(void) {
-  static adc_readings_t readings;
-  ADC1_Three_Channel_InSeq2(&readings);
-  ReadADCMedianFilter(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
-  if(readings.ir_value[0] < 2000) { // If object is close to center sensor, move forward
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);
-  } else if (readings.ir_value[1] < 2000) { // If object is close to right sensor, turn right
-    MotorController_t motor_controller = {RIGHT, {SPEED_60, SPEED_35}};
-    Run_State_Machine(&motor_controller);
-  } else if (readings.ir_value[2] < 2000) { // If object is close to left sensor, turn left
-    MotorController_t motor_controller = {LEFT, {SPEED_35, SPEED_60}};
-    Run_State_Machine(&motor_controller);
-  } else { // If no object is detected, stop
-    Stop_Both_Wheels();
-  }
-  ADC1_Three_SharpIR_Output(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
+  MotorController_t motor_controller;
+  bool flag;
+  unsigned long left, center, right;
+  ADC_In298(&center, &right, &left);
+  ReadADCMedianFilter(&center, &right, &left);
+  // ADC1_Three_SharpIR_Output(left, center, right);
+  Variable_Delay(2);
 
+  Start_Both_Wheels();
+  static long prev_center = 0;
+  long delta = prev_center - center;
+  if(delta < -800) {
+    flag = true; 
+  } 
+  prev_center = center;
+  // Forward
+  if(center < 2000 && flag) {
+      motor_controller = (MotorController_t){FORWARD, {800, 800}};
+      Run_State_Machine(&motor_controller);
+      Variable_Delay(10);
+  }   
+  // Forward
+  // motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 2500}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){FORWARD, {800, 2500}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  Stop_Both_Wheels();
+
+  // if(readings.ir_value[0] < 2000) { // If object is close to center sensor, move forward
+  //   MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);
+  // } else if (readings.ir_value[1] < 2000) { // If object is close to right sensor, turn right
+  //   MotorController_t motor_controller = {RIGHT, {SPEED_60, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);
+  // } else if (readings.ir_value[2] < 2000) { // If object is close to left sensor, turn left
+  //   MotorController_t motor_controller = {LEFT, {SPEED_35, SPEED_60}};
+  //   Run_State_Machine(&motor_controller);
+  // } else { // If no object is detected, stop
+  //   Stop_Both_Wheels();
+  // }
+  // ADC1_Three_SharpIR_Output(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
 }
 void Wall_Follower_Test(void) {
-  adc_readings_t readings;
-  ADC1_Three_Channel_InSeq2(&readings);
-  ReadADCMedianFilter(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
-  if(readings.ir_value[1] > 2000) {   // If wall NOT in front & wall to the right
-    if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
-    } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
-      MotorController_t motor_controller = {FORWARD, {STOP, SPEED_60}};
+  MotorController_t motor_controller;
+  unsigned long left, center, right;
+  ADC_In298(&center, &right, &left);
+  ReadADCMedianFilter(&center, &right, &left);
+  // ADC1_Three_SharpIR_Output(left, center, right);
+  Variable_Delay(2);
+
+  Start_Both_Wheels();
+  // Forward
+  if(left > 3000) {
+      if(center < 3000) {
+        motor_controller = (MotorController_t){FORWARD, {800, 800}};
+        Run_State_Machine(&motor_controller);
+        Variable_Delay(10);
+    } else {
+      motor_controller = (MotorController_t){RIGHT, {800, 800}};
+      Run_State_Machine(&motor_controller);
+      Variable_Delay(10);
     }
-    Run_State_Machine(&motor_controller);   
-    Variable_Delay(15);
-  } else if(readings.ir_value[1] < 2000) { // If wall NOT in front & NO wall to the right
-    MotorController_t motor_controller = {FORWARD, {STOP, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-    Variable_Delay(15);
   }
+  // motor_controller = (MotorController_t){BACKWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // motor_controller = (MotorController_t){BACKWARD, {800, 800}};
+  // Run_State_Machine(&motor_controller);
+  // Variable_Delay(10);
+  // if(readings.ir_value[1] > 2000) {   // If wall NOT in front & wall to the right
+  //   if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
+  //     motor_controller = (MotorController_t){FORWARD, {SPEED_60, SPEED_60}};
+  //   } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
+  //     motor_controller = (MotorController_t){FORWARD, {STOP, SPEED_60}};
+  //   }
+  //   Run_State_Machine(&motor_controller);   
+  //   Variable_Delay(15);
+  // } else if(readings.ir_value[1] < 2000) { // If wall NOT in front & NO wall to the right
+  //   motor_controller = (MotorController_t){FORWARD, {STOP, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);   
+  //   motor_controller = (MotorController_t){FORWARD, {SPEED_35, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);   
+  //   Variable_Delay(15);
+  // }
   
-  if(readings.ir_value[2] > 2000) { // If wall NOT in front & wall to the left
-    if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
-    } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, STOP}};
-    }
-    Run_State_Machine(&motor_controller);   
-    Variable_Delay(15);
-  } else if (readings.ir_value[2] < 2000) {
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, STOP}};
-    Run_State_Machine(&motor_controller);   
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-  } else { // If no wall is detected, stop
-    Stop_Both_Wheels();
-  }
+  // if(readings.ir_value[2] > 2000) { // If wall NOT in front & wall to the left
+  //   if(readings.ir_value[0] < 2000) { // If NO object is close to center sensor, move forward
+  //     motor_controller = (MotorController_t){FORWARD, {SPEED_60, SPEED_60}};
+  //   } else if (readings.ir_value[0] > 2000) { // If object is close to center sensor, turn left
+  //     motor_controller = (MotorController_t){FORWARD, {SPEED_60, STOP}};
+  //   }
+  //   Run_State_Machine(&motor_controller);   
+  //   Variable_Delay(15);
+  // } else if (readings.ir_value[2] < 2000) {
+  //   motor_controller = (MotorController_t){FORWARD, {SPEED_35, STOP}};
+  //   Run_State_Machine(&motor_controller);   
+  //   motor_controller = (MotorController_t){FORWARD, {SPEED_35, SPEED_35}};
+  //   Run_State_Machine(&motor_controller);   
+  // } else { // If no wall is detected, stop
+  Stop_Both_Wheels();
+  // }
 }
 void Mode_Control_Test_Init(void) {
+  PLL_Init();
+  UART0_Init();
   // Init LED:
   PortF_Switch_LED_Init();
   Activate_SW_Intrpt();
   // Init ADC:
   PortE_Sharp_IR_Init();
-  ADC1_SharpIR_Seq2_Init();
+  // ADC1_SharpIR_Seq2_Init();
+  ADC_Init298(); // Initialize ADC0 for potentiometer and IR sensor testing
   // Init Motors:
   PortD_PWM_Init();
   PortB_Direction_Init();
@@ -419,3 +509,18 @@ void QEI_Encoder_Test_Init(void) {
   // QEIM1_Motor_2_Init();
 }
 #endif
+
+void GPIOPortF_Handler(void) {
+  Simple_Btn_Debounce();
+  #if defined(TEST_2_LED_FSM)
+    LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
+    Variable_Delay(5);
+  #endif
+  #if defined(TEST_6_MODE_CONTROL)
+    LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
+    Variable_Delay(5);
+  #endif
+  LED_State_Control(State); 
+  switch_mode = true;
+  SW_Intrpt_Clear();
+}
