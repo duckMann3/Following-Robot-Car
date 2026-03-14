@@ -90,13 +90,8 @@ Different GPIO pin assignments, different PWM module choices, different ADC choi
 	- DIR Left: PC0
 	- DIR Right: PC1
 
-### Software Feature Implementation Method - Finite State Machine / Control Loops
- FSM states: Inactive (RED), Object Follower (BLUE), Wall Follower (GREEN)
-- Control update happens at each ADC completion ISR:
-	1. read 3-sample FIFO from SS2
-	2. Compute error terms (Mode 1 or Mode 2)
-	3. Compute control outputs
-	4. Update duty cycles for PD0/PD1 and direction pins (adjust for desired movement)
+### Software Feature Implementation Method
+FSM for state changing or polling(if-else check)
 
 ## Design Option B
 Our plan for solution B is to demonstrate different hardware architecture and to test how our design can be improved with other configuration for ADC and PWM. This design is riskier because of more pin muxing and interrupts. We will be using SS3 too, which could lead to staggered sensor updates. 
