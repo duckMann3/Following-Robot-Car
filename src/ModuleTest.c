@@ -170,7 +170,6 @@ void PLL_UART_Test_Init(void) {
 void LED_FSM_Test_Module(void) {
   LED_State_Control(State); 
 }
-
 void LED_FSM_Test_Init(void) {
   PLL_Init();
   UART0_Init();
