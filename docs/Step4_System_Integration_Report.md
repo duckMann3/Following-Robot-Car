@@ -4,7 +4,7 @@
 - [ ] Implement all required features & integrate features in `main.c`
 - [X] Document integration order & reasoning
 - [ ] Create Final Call Graph
-= [ ] Create a Final Data Flow Diagram
+- [ ] Create a Final Data Flow Diagram
 - [ ] Perform at least one robust test
 - [ ] Write 3-5 CER (Claim-Evidence-Reasoning) entries
 - [ ] Store evidence in `evidence/Step4_Robustness/`
@@ -15,7 +15,7 @@
 	- **UART:** Finally, for the first part of driver initialization, we wrote UART. The purpose of this was to print out the ADC values in order to check them progressively, instead of using a hardware debugger or logic analyzer. Using such tools can be inaccurate or tedious to set up and troubleshoot. UART became our final test to check if both PLL and the switches were working properly using visual, serial output. 
 2. `drivers`/: ADC & PWM
 	- **PWM:** After finishing the initial drivers, we moved on to PWM. We chose this to implement first because it was the next easiest peripheral to implemented following the lectures in class. In the corresponding PWM files, we used Module 1, Generators 0 and 1. Also, we wrote the basic commands for stopping, starting, and turning left/right for the Romi Chassis. These functions are in the drivers folder because they modify registers, which aligns with design details recommended in the lecture on embedded systems design that features design patterns like encapsulation and OOP principles.
-- **ADC:** ADC was by far the most challenging to operate, but UART made testing smoother. In the ADC files, we initialized the ADC Module 1 for Channels 0, 1, and 2 using Sample Sequencer 2. This was the final driver we implemented due to its complexity, and the fact that it was the last topic we covered thus far.
+    - **ADC:** ADC was by far the most challenging to operate, but UART made testing smoother. In the ADC files, we initialized the ADC Module 1 for Channels 0, 1, and 2 using Sample Sequencer 2. This was the final driver we implemented due to its complexity, and the fact that it was the last topic we covered thus far.
 3. `drivers/`: QEI - Quadrature Encoder Interface (Extraneous)
 	- **QEI:** This is labeled extraneous, because we wanted to implement something extra for more precise motor control. Considering that QEI is in similar robot design, such as Micromouse, we wanted to give this peripheral a shot. So, we decided to implement QEI, which is used in conjunction with the Romi Chassis's on-board motor encoders. The purpose of QEI is to create a feedback loop (more specifically a PID controller) that would take in the readings of QEI (i.e: velocity and direction) and adjust PWM. The hope is to create a smooth controller system in conjunction with ADC and PWM for smooth turns, straight direction control, and sharper turns. 
 4. `modules/`: LED FSM, Motor Controller & IR Sensor
