@@ -2,8 +2,9 @@
 
 ## What You Must Do:
 - [ ] Implement all required features & integrate features in `main.c`
-- [ ] Document integration order & reasoning
-- [ ] Create Final Call Graph & Data Flow Diagram
+- [X] Document integration order & reasoning
+- [ ] Create Final Call Graph
+= [ ] Create a Final Data Flow Diagram
 - [ ] Perform at least one robust test
 - [ ] Write 3-5 CER (Claim-Evidence-Reasoning) entries
 - [ ] Store evidence in `evidence/Step4_Robustness/`
