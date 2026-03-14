@@ -1,6 +1,15 @@
 # Step 4 – System Integration & Verification
 
+## What You Must Do:
+- [ ] Implement all required features & integrate features in `main.c`
+- [ ] Document integration order & reasoning
+- [ ] Create Final Call Graph & Data Flow Diagram
+- [ ] Perform at least one robust test
+- [ ] Write 3-5 CER (Claim-Evidence-Reasoning) entries
+- [ ] Store evidence in `evidence/Step4_Robustness/`
 ## Integration Order
+1. `drivers/`
+2. '`drivers`/
 
 ## Final Call Graph
 

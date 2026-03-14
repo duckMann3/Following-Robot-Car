@@ -24,7 +24,7 @@ void PortE_Sharp_IR_Init(void) {
 	GPIO_PORTE_AFSEL_R |=  GPIO_PORTE_PE1_PE2_PE3_EN;   // Enable Alternate Function
 	GPIO_PORTE_DEN_R   &= ~GPIO_PORTE_PE1_PE2_PE3_EN;   // Disable Digital I/O
 	GPIO_PORTE_AMSEL_R |=  GPIO_PORTE_PE1_PE2_PE3_EN;   // Enable Analog Function
-	GPIO_PORTE_PCTL_R  &= ~0x0000FFFF;                // Clear PCTL bits for PE3-0
+	GPIO_PORTE_PCTL_R  = (GPIO_PORTE_PCTL_R&0x0000FFFF);                // Clear PCTL bits for PE3-0
 }
 
 void ADC1_SharpIR_Seq2_Init(void){

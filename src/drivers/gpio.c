@@ -58,7 +58,7 @@ void Activate_SW_Intrpt(void) {
 }
 
 void SW_Intrpt_Clear(void) {
-  GPIO_PORTF_ICR_R = (SW1_MASK | SW2_MASK);         // PORTF: Acknowledge Interrupt Flag
+    GPIO_PORTF_ICR_R = (SW1_MASK | SW2_MASK);         // PORTF: Acknowledge Interrupt Flag
 }
 
 uint16_t SW1_Is_Pressed(void) {

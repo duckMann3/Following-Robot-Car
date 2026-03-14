@@ -89,6 +89,4 @@ void PortF_Switch_LED_Init(void);
 
 void PortC_Direction_Pins_Init(void);
 
-
-
 #endif
