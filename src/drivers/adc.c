@@ -35,11 +35,10 @@ void ADC1_SharpIR_Seq2_Init(void){
 		- AIN1: PE2 (ADC1 Channel 1) - Left IR Sensor
 		- AIN2: PE1 (ADC1 Channel 2) - Right IR
 	 */
-	SYSCTL_RCGC0_R |= SYSCTL_RCGC0_ADC1;
-	while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
+	// SYSCTL_RCGC0_R |= SYSCTL_RCGC0_ADC1;
+	// while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
 	
-	// SYSCTL_RCGCADC_R |= SYSCTL_RCGCADC_R1; 		  // Activate ADC1
-	// while((SYSCTL_RCGCADC_R & SYSCTL_RCGCADC_R1) == 0) {} // wait for ADC1 clock to be ready	
+	SYSCTL_RCGCADC_R |= SYSCTL_RCGCADC_R1; 		  // Activate ADC1
 	SYSCTL_RCGC0_R &= ~SYSCTL_RCGC0_ADC1SPD_125K; // configure 125k samples per second
 	ADC1_SSPRI_R    = ADC1_SAMPLE_SEQUENCER_PRI;  // set sequence 2 priority
 	ADC1_ACTSS_R   &= ~ADC_ACTSS_ASEN2;           // disable sample sequencer 2
