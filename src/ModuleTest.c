@@ -30,11 +30,11 @@
 // ====================================================
 // #define TEST_1_PLL_UART_OUT
 // #define TEST_2_LED_FSM
-// #define TEST_3_ADC_SHARP_IR
+#define TEST_3_ADC_SHARP_IR
 // #define TEST_4_SPEED_CONTROLLER
 // #define TEST_5_DIRECTION_CONTROLLER
 // #define TEST_6_MODE_CONTROL
-#define TEST_7_QEI_ENCODER
+// define TEST_7_QEI_ENCODER
 //#define TEST_8_PID_Controller
 // ====================================================
 //              FUNCTIONS PROTOTYPES
@@ -84,6 +84,8 @@ void QEI_Encoder_Test_Init(void);           // Use to init QEI Encoder module fo
 #endif
 // Test Module 8:
 #if defined(TEST_8_PID_Controller)
+void PID_Controller_Test_Module(void);      // Use to init PID Controller module for testing
+void PID_Controller_Test_Init(void);        // Use to init PID Controller module for testing
 #endif
 
 extern void DisableInterrupts(void);
@@ -118,6 +120,8 @@ int main(void){
     #if defined(TEST_7_QEI_ENCODER)
       QEI_Encoder_Test_Module();
     #endif
+    #if defined(TEST_8_PID_Controller)
+    #endif
   }
 }
 
@@ -132,6 +136,9 @@ void System_Init(void){
   #if defined(TEST_4_SPEED_CONTROLLER)
     Speed_Controller_Test_Init();
   #endif	
+  #if defined(TEST_3_ADC_SHARP_IR)
+    ADC_SharpIR_Test_Init();
+  #endif
   #if defined(TEST_5_DIRECTION_CONTROLLER)
     Direction_Controller_Test_Init();
   #endif
@@ -140,6 +147,9 @@ void System_Init(void){
   #endif
   #if defined(TEST_7_QEI_ENCODER)
     QEI_Encoder_Test_Init();
+  #endif
+  #if defined(TEST_8_PID_Controller)
+    PID_Controller_Test_Init();
   #endif
   EnableInterrupts();
 }
@@ -183,13 +193,19 @@ void LED_FSM_Test_Init(void) {
 
 #if defined(TEST_3_ADC_SHARP_IR)
 void ADC_SharpIR_Test_Module(void) {
-  uint32_t left, center, right;
-  ADC1_Three_Channel_InSeq2_Test(&left, &center, &right);
+  unsigned long left, center, right;
+  // ADC1_Three_Channel_InSeq2_Test(&left, &center, &right);
+  // ReadADCMedianFilter(&center, &right, &left);
+  ReadADCMedianFilter_Test(&center, &right, &left);
+  Variable_Delay(5);
   ADC1_Three_SharpIR_Output(left, center, right);
 }
 void ADC_SharpIR_Test_Init(void) {
+  PLL_Init();
+  UART0_Init();
   PortF_Switch_LED_Init();
   PortE_Sharp_IR_Init();
+  // ADC_Init298();
   ADC1_SharpIR_Seq2_Init();
 }
 #endif
@@ -427,6 +443,7 @@ void GPIOPortF_Handler(void) {
       State = ACTIVE_MODE_1;
     } else {
       State = INACTIVE;
+      LED = RED;
     }
   }
 
@@ -440,3 +457,53 @@ void GPIOPortF_Handler(void) {
   Variable_Delay(5);
   SW_Intrpt_Clear();
 }
+
+#if defined(TEST_8_PID_CONTROLLER)
+void PID_Controller_Test_Module(void) {
+    Timer3A_Start();
+}
+
+void PID_Controller_Test_Init(void) {
+  // Timers Init:
+  PLL_Init();
+  Timer3A_init();
+  // UART Init:
+  UART0_Init();
+  // LED Init:
+  PortF_Switch_LED_Init();
+  Activate_SW_Intrpt();
+  // Motor Init:
+  PortD_PWM_Init();
+  PortB_Direction_Init();
+  PWM_M1_Init();
+  // QEI Init:
+  QEI0_PortD_Init();
+  QEI1_PortC_Init();
+  QEIM0_Motor_1_Init();
+  // QEIM1_Motor_2_Init();
+}
+
+void Timer3A_Handler(void) {
+  TIMER3_ICR_R = TIMER_ICR_TATOCINT;  // Clear Timer3A interrupt flag
+  // Call PID controller function here
+  unsigned long left, center, right;
+  unsigned long posL, posR;
+  ReadADCMedianFilter_Test(&center, &right, &left);
+  posL = QEI0_Get_Position();
+  posR = QEI1_Get_Position();
+  speedL = posL - prevPosL;
+  speedR = posR - prevPosR;
+
+  wall_error = adc_target - left;
+  steering = WallPID(wall_error);
+
+  left_speed_target = base_speed - steering;
+  right_speed_target = base_speed + steering;
+
+  pwm_left = SpeedPID(left_speed_target - speedL);
+  pwm_right = SpeedPID(right_speed_target - speedR);
+
+  Set_Left_Speed(pwm_left);
+  Set_Right_Speed(pwm_right);
+}
+#endif

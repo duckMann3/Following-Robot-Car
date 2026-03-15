@@ -24,7 +24,7 @@ typedef struct {
 //=========================================
 //        PORTE REGISTER MASKS & VALUES 
 //=========================================
-#define GPIO_PORTE_PE1_PE2_PE3_EN 0x0000000E
+#define GPIO_PORTE_PIN_EN 0x0000000E
 
 //=========================================
 //        ADC1 REGISTER MASKS & VALUES 
@@ -57,7 +57,7 @@ void ADC1_SharpIR_Seq2_Init(void);
 void ADC1_SharpIR_Seq2_Enable(void);
 void ADC1_SharpIR_Seq2_Disable(void);
 uint32_t ADC1_Single_Channel_InSeq2(void);
-void ADC1_Three_Channel_InSeq2_Test(uint32_t* left, uint32_t* center, uint32_t* right);
+void ADC1_Three_Channel_InSeq2_Test(unsigned long* left, unsigned long* center, unsigned long* right);
 void ADC1_Three_Channel_InSeq2(adc_readings_t* readings);
 // uint32_t ADC1_Three_Channel_InSeq2(adc_readings_t* readings); {
 

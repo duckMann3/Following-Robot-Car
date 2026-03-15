@@ -20,11 +20,9 @@ void PortE_Sharp_IR_Init(void) {
 	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R4; // activate clock for Port E
 	while((SYSCTL_RCGCGPIO_R & SYSCTL_RCGCGPIO_R4) != SYSCTL_RCGCGPIO_R4) {} // wait for clock to be ready   
 
-	GPIO_PORTE_DIR_R   &= ~GPIO_PORTE_PE1_PE2_PE3_EN;    // Make PE4 Input
-	GPIO_PORTE_AFSEL_R |=  GPIO_PORTE_PE1_PE2_PE3_EN;   // Enable Alternate Function
-	GPIO_PORTE_DEN_R   &= ~GPIO_PORTE_PE1_PE2_PE3_EN;   // Disable Digital I/O
-	GPIO_PORTE_AMSEL_R |=  GPIO_PORTE_PE1_PE2_PE3_EN;   // Enable Analog Function
-	GPIO_PORTE_PCTL_R  = (GPIO_PORTE_PCTL_R&0x0000FFFF);                // Clear PCTL bits for PE3-0
+	GPIO_PORTE_DIR_R   &= ~GPIO_PORTE_PIN_EN;    // Make PE4 Input
+	GPIO_PORTE_AFSEL_R |=  GPIO_PORTE_PIN_EN;   // Enable Alternate Function
+	GPIO_PORTE_DEN_R   &= ~GPIO_PORTE_PIN_EN;   // Disable Digital I/O
 }
 
 void ADC1_SharpIR_Seq2_Init(void){
@@ -35,17 +33,18 @@ void ADC1_SharpIR_Seq2_Init(void){
 		- AIN1: PE2 (ADC1 Channel 1) - Left IR Sensor
 		- AIN2: PE1 (ADC1 Channel 2) - Right IR
 	 */
-	// SYSCTL_RCGC0_R |= SYSCTL_RCGC0_ADC1;
-	// while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
+	SYSCTL_RCGC0_R |= SYSCTL_RCGC0_ADC1;
+	while((SYSCTL_RCGC0_R & SYSCTL_RCGC0_ADC1) != SYSCTL_RCGC0_ADC1); // wait for ADC1 clock to be ready
 	
-	SYSCTL_RCGCADC_R |= SYSCTL_RCGCADC_R1; 		  // Activate ADC1
-	SYSCTL_RCGC0_R &= ~SYSCTL_RCGC0_ADC1SPD_125K; // configure 125k samples per second
+	// SYSCTL_RCGCADC_R |= SYSCTL_RCGCADC_R1; 		  // Activate ADC1
+	// while((SYSCTL_RCGCADC_R & SYSCTL_RCGCADC_R1) != SYSCTL_RCGCADC_R1) {} // wait for ADC1 clock to be ready
+	GPIO_PORTE_AMSEL_R |=  GPIO_PORTE_PIN_EN;   // Enable Analog Function
+	ADC1_PC_R &= ~ADC_PC_SR_125K; 			  // Configure for 125K samples/sec
+	ADC1_PC_R |= ADC_PC_SR_125K; 			  // Configure for 125K samples/sec
 	ADC1_SSPRI_R    = ADC1_SAMPLE_SEQUENCER_PRI;  // set sequence 2 priority
 	ADC1_ACTSS_R   &= ~ADC_ACTSS_ASEN2;           // disable sample sequencer 2
 	ADC1_EMUX_R    &= ~ADC_EMUX_EM2_M;            // select sequence 2 as software trigger
-	
 	ADC1_SSMUX2_R  = ADC1_SSMUX2_CHANNELS;  	  // Ain1 (PE2) first, Ain0 (PE3) second, Ain2 (PE1) third
-	// ADC1_SSCTL2_R  |= ADC_END_INTRPT_SET; 	      // No TS0 D0, yes IE0 END0
 	ADC1_SSCTL2_R  |= 0x0600; 	      // No TS0 D0, yes IE0 END0
 	ADC1_IM_R      &= ~ADC_ACTSS_ASEN2; 		  // Disable SS2 interrupts
 	ADC1_ACTSS_R   |= ADC_ACTSS_ASEN2; 		      // Enable sample sequencer 2
@@ -68,8 +67,8 @@ uint32_t ADC1_Single_Channel_InSeq2(void) {
 	return result;
 }
 
-void ADC1_Three_Channel_InSeq2_Test(uint32_t* left, uint32_t* center, uint32_t* right) {
-	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
+void ADC1_Three_Channel_InSeq2_Test(unsigned long* left, unsigned long* center, unsigned long* right) {
+	ADC1_PSSI_R |= ADC_ACTSS_ASEN2; // Initiate SS2
 	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
 	
 	*center = ADC1_SSFIFO2_R & 0xFFF;
@@ -79,7 +78,7 @@ void ADC1_Three_Channel_InSeq2_Test(uint32_t* left, uint32_t* center, uint32_t* 
 }
 
 void ADC1_Three_Channel_InSeq2(adc_readings_t* readings) {
-	ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
+	ADC1_PSSI_R |= ADC_ACTSS_ASEN2; // Initiate SS2
 	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
 	
 	readings->ir_value[0] = ADC1_SSFIFO2_R & 0xFFF; // Center sensor value

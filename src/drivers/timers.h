@@ -10,8 +10,16 @@
 
 #ifndef TIMERS_H
 #define TIMERS_H
-
 #include <stdint.h>
+#include "../tm4c123gh6pm.h"
+
+#define RELOAD_TRIG                  400
+#define NO_PRESCALE                  0x00000000
+#define TIMER3_TAMR_TAMR_CNT_DWN     0x00000000
+#define TIMER3_ENABLE_INTRPT_PRI_1  0x20000000
+#define TIMER3_INTERPT_MASK_BITS    0x00FFFFFF
+
+#define GPIO_PORTB_PIN_EN            0x00000040
 
 void Busy_Wait_Delay(void);
 
@@ -22,5 +30,11 @@ void Busy_Wait_Delay(void);
 void Simple_Btn_Debounce(void);
 
 void Variable_Delay(uint8_t delay);
+
+void PortB_Gptm_Init(void);
+
+void Timer3A_init(void);
+
+void Timer3A_Start(void);
 
 #endif
