@@ -6,7 +6,7 @@
 - [ ] Create Final Call Graph
 - [ ] Create a Final Data Flow Diagram
 - [ ] Perform at least one robust test
-- [ ] Write 3-5 CER (Claim-Evidence-Reasoning) entries
+- [X] Write 3-5 CER (Claim-Evidence-Reasoning) entries
 - [ ] Store evidence in `evidence/Step4_Robustness/`
 ## Integration Order
 1. `drivers/`: GPIO, Timers, & UART
@@ -33,6 +33,13 @@
 |-------------|-------------------|----------|-----------|
 
 ## CER Lite
+
+| Claim                                                  | Evidence                                                                                                                                                                                                  | Reasoning                                                                                               |
+|--------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| System meets response time requirements                | [UART Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-001.md)                        | The UART print to terminal shows successful initialization of PLL to 40Mhz.                             |
+| ADC takes 3 channel input from 3 sharp IR sensors      | [3 Channel Sharp IR Visualization](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-004.md) | This plot updates with the 3 channel ADC input.                                                         |
+| Able to change the on-board LED based on current state | [LED FSM Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-003.md)                     | This test shows a change in state, based on switch input, that changes the color of the LED.            |
+| Able to change direction based on ADC input            | [Mode Control Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-011.md)                | We need the robot to change FSM states based on the 3-channel input from the ADC, this test shows this. |
 
 ## Robustness Test Description
 
