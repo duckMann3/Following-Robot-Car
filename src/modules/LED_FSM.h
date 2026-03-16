@@ -43,7 +43,11 @@ enum Mode_Control_States current;
 
 void ModeControl_Start(void){
     current = INACTIVE;
-    LED = Mode_FSM[current].Out;
+}
+
+void Mode_Control_FSM(void){
+    LED_State_Output(Mode_FSM[current].Out);
+    // add some type of delay
 }
 */
 
