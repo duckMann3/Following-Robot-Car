@@ -18,8 +18,9 @@
 # =========================
 # Keil uVision
 # =========================
-Objects/
-Listings/
+*Objects/
+*Listings/
+*RTE/
 *.uvoptx
 *.uvguix*
 *.uvgui.*
@@ -48,3 +49,5 @@ Listings/
 # =========================
 .DS_Store
 Thumbs.db
+
+*.code-workspace
