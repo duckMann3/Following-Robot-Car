@@ -30,7 +30,9 @@
 ## System-Level Traceability Table
 
 | Requirement | System Test Method | Evidence | Pass/Fail |
-|-------------|-------------------|----------|-----------|
+| System should go through different speed states depending on ADC input | PWM Speed Test | `/evidence/Step3_ModuleTests/MOD-TC-009.md` | PASS | 
+| System should take input for 3 channels and change state depending on mode | Mode Control Test | `/evidence/Step3_ModuleTests/MOD-TC-011.md` | PASS |
+| System should change LED color based off of the current state in each mode | LED FSM Test | `/evidence/Step3_ModuleTests/MOD-TC-003.md` | PASS |
 
 ## CER Lite
 
