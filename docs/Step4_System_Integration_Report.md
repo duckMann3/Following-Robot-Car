@@ -1,7 +1,7 @@
 # Step 4 – System Integration & Verification
 
 ## What You Must Do:
-- [X] Implement all required features & integrate features in `main.c`
+- [ ] Implement all required features & integrate features in `main.c`
 - [X] Document integration order & reasoning
 - [X] Create Final Call Graph
 - [X] Create a Final Data Flow Diagram
@@ -45,5 +45,6 @@
 | Able to change direction based on ADC input            | [Mode Control Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-011.md)                | We need the robot to change FSM states based on the 3-channel input from the ADC, this test shows this. |
 
 ## Robustness Test Description
-
+`evidence/Step4_Robustness/ROB-01_Sensor_Const_Val.md`: Our one and only robustness test for the time being is when one or more of the sharp IR sensors read a constant 0. This test was done via fault injection as we pulled the right sharp IR sensor at a constant value of 0, then simulated INACTIVE Mode to demonstrate what the logic would look like assuming one of the IR sensors became faulty. This being our only test is because we were not able to implement the entire system to test other potential issues, such as dynamic sensor reading errors (i.e: losing the wall during wall follower mode). 
 ## AI Verification Summary
+AI usage during this stage was very minimal, and so we decided not to record this one and only usage case in our AI Usage Log. The only instance we used AI was for ADC debugging and comparison, which was done by David for Step 4, test method and integration of ADC. The issue we encountered as that our ADC1 wasn't working, but when we tried ADC0 from ADC3Sample zip it worked. However, we rejected the AI's proposed solution. 
