@@ -29,7 +29,7 @@ struct State {
 }
  typedef const struct State STyp;
 
-//
+// States
 enum Mode_Control_States {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2, DEFAULT};
   
 STyp Mode_FSM[4] = {
@@ -43,7 +43,7 @@ enum Mode_Control_States current;
 
 void ModeControl_Start(void){
     current = INACTIVE;
-    LED = MODE_Control_States[current].Out;
+    LED = Mode_FSM[current].Out;
 }
 */
 
