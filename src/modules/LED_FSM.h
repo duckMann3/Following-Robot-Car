@@ -45,13 +45,16 @@ void ModeControl_Start(void){
     current = INACTIVE;
 }
 
-void GetInput(void){
-    Input = (SW1 >> 3) | (SW2);
+uint8_t GetInput(void){
+    return (SW1 >> 3) | (SW2);
 }
+
+uint8_t Input;
 
 void Mode_Control_FSM(void){
     LED_State_Output(Mode_FSM[current].Out);
-    current = MOode_FSM[current].Next[GetInput()];
+    Input = GetInput();
+    current = Mode_FSM[current].Next[Input];
 }
 */
 
