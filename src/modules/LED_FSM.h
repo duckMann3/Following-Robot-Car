@@ -20,7 +20,7 @@ typedef enum {
     ACTIVE_MODE_2
 } FOLLOWER_STATES;
 
-#define NUM_STATE 3
+#define NUM_STATE 4
 
 /*
 struct State {
@@ -30,14 +30,21 @@ struct State {
  typedef const struct State STyp;
 
 //
-enum Mode_Control_States {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2};
+enum Mode_Control_States {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2, DEFAULT};
   
-
-STyp Mode_FSM[3] = {
-    {RED,  {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2}},
-    {BLUE, {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2}},
-    {GREEN,{INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2}}
+STyp Mode_FSM[4] = {
+    {RED,  {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2, DEFAULT}},
+    {BLUE, {ACTIVE_MODE_1, INACTIVE, ACTIVE_MODE_2, DEFAULT}},
+    {GREEN, {ACTIVE_MODE_2, INACTIVE, ACTIVE_MODE_1, DEFAULT}},
+    {PURPLE, {DEFAULT, DEFAULT, DEFAULT, DEFAULT}}
 };
+
+enum Mode_Control_States current;
+
+void ModeControl_Start(void){
+    current = INACTIVE;
+    LED = MODE_Control_States[current].Out;
+}
 */
 
 void LED_State_Control(FOLLOWER_STATES State);
