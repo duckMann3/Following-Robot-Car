@@ -22,6 +22,18 @@ typedef enum {
 
 
 
+/* typedef const struct State STyp;
+
+//
+enum Mode_Control_States {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2};
+  
+
+STyp Mode_FSM[3] = {
+    {RED,  {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2}},
+    {BLUE, {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2}},
+    {GREEN,{INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2}}
+};
+*/
 void LED_State_Control(FOLLOWER_STATES State);
 
 void LED_State_Toggle_Handler(FOLLOWER_STATES* State);
