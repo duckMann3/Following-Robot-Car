@@ -24,9 +24,9 @@
 	- **IR Sensor:** This file contains sharp IR sensor reading functions as well as implementation for several filters (FIR, IIR, and moving median). This was our final implementation because it was the most difficult and complex to debug.
 
 ## Final Call Graph
-[Call Graph](img/call_graph.png)
+![Call Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/call_graph.png)
 ## Final Data Flow Diagram
-[Data Flow Graph](img/data_flow_graph.png)
+![Data Flow Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/data_flow_graph.png)
 ## System-Level Traceability Table
 
 | Requirement | System Test Method | Evidence | Pass/Fail |
