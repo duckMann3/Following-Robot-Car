@@ -21,7 +21,6 @@ typedef enum {
 } FOLLOWER_STATES;
 
 
-void LED_State_Controller(FOLLOWER_STATES* State);
 
 void LED_State_Control(FOLLOWER_STATES State);
 

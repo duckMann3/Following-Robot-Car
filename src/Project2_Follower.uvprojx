@@ -501,9 +501,9 @@
               <FilePath>.\startup.s</FilePath>
             </File>
             <File>
-              <FileName>ModuleTest.c</FileName>
+              <FileName>main.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\ModuleTest.c</FilePath>
+              <FilePath>.\main.c</FilePath>
             </File>
           </Files>
         </Group>

@@ -193,19 +193,16 @@ void LED_FSM_Test_Init(void) {
 
 #if defined(TEST_3_ADC_SHARP_IR)
 void ADC_SharpIR_Test_Module(void) {
-  unsigned long left, center, right;
-  // ADC1_Three_Channel_InSeq2_Test(&left, &center, &right);
-  // ReadADCMedianFilter(&center, &right, &left);
-  ReadADCMedianFilter_Test(&center, &right, &left);
+  adc_readings_t adc_values;
+  ReadADCMedianFilter_Test(&adc_values);
   Variable_Delay(5);
-  ADC1_Three_SharpIR_Output(left, center, right);
+  ADC1_Three_SharpIR_Output(adc_values.right, adc_values.left, adc_values.center);
 }
 void ADC_SharpIR_Test_Init(void) {
   PLL_Init();
   UART0_Init();
   PortF_Switch_LED_Init();
   PortE_Sharp_IR_Init();
-  // ADC_Init298();
   ADC1_SharpIR_Seq2_Init();
 }
 #endif

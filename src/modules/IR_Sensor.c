@@ -129,21 +129,20 @@ void ReadADCMedianFilter(unsigned long *ain2, unsigned long *ain9, unsigned long
   ain2middle = ain2newest; ain9middle = ain9newest; ain8middle = ain8newest;
 }
 
-void ReadADCMedianFilter_Test(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8){
+void ReadADCMedianFilter_Test(adc_readings_t* readings){
   //                   x(n-2)        x(n-1)
-  static unsigned long ain2oldest=0, ain2middle=0;
-  static unsigned long ain9oldest=0, ain9middle=0;
-  static unsigned long ain8oldest=0, ain8middle=0;
+  static uint32_t ain1oldest=0, ain1middle=0;
+  static uint32_t ain2oldest=0, ain2middle=0;
+  static uint32_t ain3oldest=0, ain3middle=0;
   // save some memory; these do not need to be 'static'
   //            x(n)
-  unsigned long ain2newest;
-  unsigned long ain9newest;
-  unsigned long ain8newest;
-  // ADC_In298(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
-  ADC1_Three_Channel_InSeq2_Test(&ain2newest, &ain9newest, &ain8newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
-  *ain2 = median(ain2newest, ain2middle, ain2oldest);
-  *ain9 = median(ain9newest, ain9middle, ain9oldest);
-  *ain8 = median(ain8newest, ain8middle, ain8oldest);
-  ain2oldest = ain2middle; ain9oldest = ain9middle; ain8oldest = ain8middle;
-  ain2middle = ain2newest; ain9middle = ain9newest; ain8middle = ain8newest;
+  uint32_t ain1newest;
+  uint32_t ain2newest;
+  uint32_t ain3newest;
+  ADC1_Three_Channel_InSeq2(&ain1newest, &ain2newest, &ain3newest); // sample AIN2(PE1), AIN9 (PE4), AIN8 (PE5)
+  readings -> center = median(ain1newest, ain1middle, ain1oldest);
+  readings -> right  = median(ain2newest, ain2middle, ain2oldest);
+  readings -> left   = median(ain3newest, ain3middle, ain3oldest);
+  ain1oldest = ain1middle; ain2oldest = ain2middle; ain3oldest = ain3middle;
+  ain1middle = ain1newest; ain2middle = ain2newest; ain3middle = ain3newest;
 }

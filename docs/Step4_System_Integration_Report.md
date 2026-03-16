@@ -1,7 +1,7 @@
 # Step 4 – System Integration & Verification
 
 ## What You Must Do:
-- [ ] Implement all required features & integrate features in `main.c`
+- [X] Implement all required features & integrate features in `main.c`
 - [X] Document integration order & reasoning
 - [X] Create Final Call Graph
 - [X] Create a Final Data Flow Diagram

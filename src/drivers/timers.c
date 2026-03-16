@@ -33,13 +33,12 @@ void Variable_Delay(uint8_t delay) {
 }
 
 void PortB_Gptm_Init(void) {
-    SYSCTL_RCGCTIMER_R |= SYSCTL_RCGCTIMER_R1; // Activate Timer1 clock
-    while((SYSCTL_RCGCTIMER_R & SYSCTL_RCGCTIMER_R1) != SYSCTL_RCGCTIMER_R1) {} // Wait for Timer1 clock to be ready
-
-    GPIO_PORTB_AMSEL_R &= ~GPIO_PORTB_PIN_EN; // Disable analog function on PB6
-    GPIO_PORTB_DIR_R   |= GPIO_PORTB_PIN_EN; // Set PB6 as output
-    GPIO_PORTB_AFSEL_R |= GPIO_PORTB_PIN_EN; // Enable alternate function on PB6
-    GPIO_PORTB_DEN_R   |= GPIO_PORTB_PIN_EN; // Enable digital I/O on PB6
+    SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R1;
+    while((SYSCTL_RCGCGPIO_R&SYSCTL_RCGCGPIO_R1) != SYSCTL_RCGCGPIO_R1) {}
+    GPIO_PORTB_AMSEL_R &= ~GPIO_PORTB_TIMER_PIN_EN; // Disable analog function on PB6
+    GPIO_PORTB_DIR_R   |=  GPIO_PORTB_TIMER_PIN_EN; // Set PB6 as output
+    GPIO_PORTB_AFSEL_R |=  GPIO_PORTB_TIMER_PIN_EN; // Enable alternate function on PB6
+    GPIO_PORTB_DEN_R   |=  GPIO_PORTB_TIMER_PIN_EN; // Enable digital I/O on PB6
 }
 
 void Timer3A_Init(void) {
@@ -47,13 +46,17 @@ void Timer3A_Init(void) {
     while((SYSCTL_RCGCTIMER_R & SYSCTL_RCGCTIMER_R3) != SYSCTL_RCGCTIMER_R3) {} // Wait for Timer3 clock to be ready
 
     TIMER3_CTL_R   = 0; // Disable Timer3A during setup
-    TIMER3_CFG_R   = TIMER_CFG_16_BIT; // Configure for 16-bit timer mode
+    TIMER3_CFG_R   = TIMER_CFG_32_BIT_TIMER; // Configure for 32-bit timer mode 
+
     TIMER3_TAMR_R  = TIMER_TAMR_TAMR_PERIOD; // Configure for periodic mode
     TIMER3_TAMR_R |= TIMER3_TAMR_TAMR_CNT_DWN;
     TIMER3_TAILR_R = RELOAD_TRIG - 1; // Set reload value for 1 second delay (assuming 16 MHz clock)
+
     TIMER3_TAPR_R  = NO_PRESCALE; // No prescaler
+
+    TIMER3_CTL_R  |= TIMER_CTL_TAOTE;    // Enable Timer3A to trigger ADC
     TIMER3_ICR_R   = TIMER_ICR_TATOCINT; // Clear Timer3A timeout flag
-    TIMER3_IMR_R  |= TIMER_IMR_TATOIM; // Enable Timer3A timeout interrupt
+    TIMER3_IMR_R  |= TIMER_IMR_TATOIM;   // Enable Timer3A timeout interrupt
 
     NVIC_PRI8_R = (NVIC_PRI8_R & TIMER3_INTERPT_MASK_BITS) | TIMER3_ENABLE_INTRPT_PRI_1; // Set Timer3A interrupt priority to 1
     NVIC_EN1_R |= (1 << (35 - 32)); // Enable Timer3A interrupt in NVIC

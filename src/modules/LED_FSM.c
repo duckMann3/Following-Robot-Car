@@ -18,10 +18,6 @@ output_string led_state_str;
 //      TEST & CONTROLLER FUNCTIONS
 // ===================================
 
-void LED_State_Controller(FOLLOWER_STATES* State) {
-
-}
-
 void LED_State_Control(FOLLOWER_STATES State) {
     switch(State) {
       case INACTIVE:

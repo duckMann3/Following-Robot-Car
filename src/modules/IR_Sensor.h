@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "../drivers/uart.h"
+#include "../drivers/adc.h"
 
 void ADC_One_SharpIR_Read(void);
 // void ADC_One_SharpIR_Output(void);
@@ -43,6 +44,6 @@ void ReadADCFIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *a
 // Assumes: ADC initialized by previously calling ADC_Init298()
 void ReadADCIIRFilter(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8);
 
-void ReadADCMedianFilter_Test(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8);
+void ReadADCMedianFilter_Test(adc_readings_t* readings);
 
 #endif

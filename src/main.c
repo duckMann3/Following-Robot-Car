@@ -23,50 +23,47 @@
 #include "drivers/uart.h"
 #include "drivers/pwm.h"
 #include "drivers/adc.h"
+#include "drivers/qei.h"
 
 #include "modules/LED_FSM.h"
 #include "modules/IR_Sensor.h"
 #include "modules/Motor_Controller.h"
+#include "modules/PID_Controller.h"
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
 extern void WaitForInterrupt(void);
 
-// ==========================================================
-//      TEST FUNCTIONS (TRANSFER & MODIFY IN MODULETESTS.C)
-// ==========================================================
+void Mode_Control_Module(void);
+void Object_Follower(void);    
+void Wall_Follower(void);      
+
 FOLLOWER_STATES led_fsm_state = INACTIVE;
+adc_readings_t adc_values;
+volatile uint8_t new_data = 0;
 
 void System_Init(void);
-  unsigned long frwdleft, frwdright, ahead;
-  volatile adc_readings_t adc_values;
 int main(void){	
   System_Init();
-  // =========== ADC Test: ===================
-  // ADC_Init298();        // initialize ADC to sample AIN2 (PE1), AIN9 (PE4), AIN8 (PE5)
+	LED = WHITE;
+  // Timer3A_Start();
   while(1){
-    // =========== ADC Test: ===================
-    // ADC_In298(&ahead, &frwdright, &frwdleft);
-    // ADC1_Three_SharpIR_Output(frwdleft, ahead, frwdright);
-    // Variable_Delay(10);
-    // ============ SHARP IR TESTING ============:
-    // ADC_One_SharpIR_Read();
-    // ir_adc_value = ADC1_Single_Channel_InSeq2();
-    // ADC1_Three_Channel_InSeq2_Test(&left, &center, &right);
-    // if(ir_adc_value > 2048) {
-    //   LED = GREEN;
-    // } else {
-    //   LED = RED;
+    ReadADCMedianFilter_Test(&adc_values);
+    Variable_Delay(5);
+    ADC1_Three_SharpIR_Output(0, adc_values.left, adc_values.center);
+    // if(new_data) {
+    //   ADC1_Three_SharpIR_Output(adc_values.left, adc_values.center, adc_values.right);
+    //   new_data = 0; // Clear flag after processing
     // }
-    // ADC1_Three_SharpIR_Output(left, center, right);
-    // Variable_Delay(10);
-    // ============================================================
-    //                        SHARP IR SENSOR  
-    // ============================================================
 
-    // ============================================================
-    //          COMMENTED OUT TEST CODE FOR MOTOR CONTROLLER  
-    // ============================================================
+    Busy_Wait_Delay();
+    LED = RED;
+    Busy_Wait_Delay();
+    // if(TIMER3_RIS_R & TIMER_RIS_TATORIS){
+    //     TIMER3_ICR_R = TIMER_ICR_TATOCINT;
+    //     LED = PURPLE;
+    //     Busy_Wait_Delay();
+    // }
   }
 }
 // ===================================
@@ -74,27 +71,57 @@ int main(void){
 // ===================================
 void System_Init(void) {
   DisableInterrupts();
+  // Timers Init:
   PLL_Init();                         // Initialize PLL to 16 MHz
+  PortB_Gptm_Init();
+	Timer3A_Init();                      // Initialize Timer3A for periodic interrupts 
+  // UART Init:
+  UART0_Init();                      // Initialize UART0 for serial communication
+  // LED Init:
   PortF_Switch_LED_Init();            // Initialize Port F for switch and LED control
   Activate_SW_Intrpt();               // Activate switch interrupts
-  UART0_Init();                      // Initialize UART0 for serial communication
-  // ============ SHARP IR TESTING ============:
-  // PortE_Sharp_IR_Init();              // Initialize Port E for Sharp IR sensor input
-  // ADC1_SharpIR_Seq2_Init();           // Initialize ADC1 Sample Sequencer 2 for Sharp IR sensors
-  ADC_Init298();                      // Initialize ADC0 for potentiometer and IR sensor testing
-  //  ======== COMMENTED OUT FOR MOTOR TESTING: ============
-  // PortB_Direction_Init();          // Initialize Port B for direction control
-  // PortD_PWM_Init();                // Initialize Port D for PWM output
-  //PWM_M1_Init();                   // Initialize PWM Module 1 
+  // ADC Init:
+	PortE_Sharp_IR_Init();
+  ADC1_SharpIR_Seq2_Init();
+	// PWM Init:
+  PortD_PWM_Init();
+  PortB_Direction_Init();
+  PWM_M1_Init();
+  // QEI Init:
+  QEI0_PortD_Init();
+  QEI1_PortC_Init();
+  QEIM0_Motor_1_Init();
+  QEIM1_Motor_2_Init();
   EnableInterrupts();
 }
 
 void GPIOPortF_Handler(void) {
   Simple_Btn_Debounce();
   if(SW1_Is_Pressed()) {
-    ADC1_SharpIR_Seq2_Enable();
   } else if(SW2_Is_Pressed()) {
-    ADC1_SharpIR_Seq2_Disable();
   }
   SW_Intrpt_Clear();
+}
+
+// void ADC1Seq2_Handler(void) {
+//     adc_readings_t adc_values;
+//     ADC1_ISC_R = ADC_ISC_IN2; // Acknowledge interrupt
+//     ReadADCMedianFilter_Test(&adc_values);
+//     Variable_Delay(5);
+//     ADC1_Three_SharpIR_Output(adc_values.right, adc_values.left, adc_values.center);
+// }
+void Timer3A_Handler(void) {
+  TIMER3_ICR_R = TIMER_ICR_TATOCINT;  // Clear Timer3A interrupt flag
+  ADC1_PSSI_R |= ADC_ACTSS_ASEN2; // Initiate SS2
+  Busy_Wait_Delay();
+  LED = PURPLE;
+  Busy_Wait_Delay();
+}
+void ADC1Seq2_Handler(void){
+     ADC1_ISC_R = ADC_ISC_IN2;   // Acknowledge interrupt
+     // ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
+     adc_values.center = ADC1_SSFIFO2_R & 0xFFF;
+     adc_values.right = ADC1_SSFIFO2_R & 0xFFF;
+     adc_values.left = ADC1_SSFIFO2_R & 0xFFF;
+    new_data = 1; // Set flag to indicate new data is available
 }

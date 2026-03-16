@@ -15,10 +15,9 @@
 #include "../tm4c123gh6pm.h"
 
 typedef struct {
-    uint32_t ir_value[3];
-    // Where ir_value[0] = center, 
-    //       ir_value[1] = right, 
-    //       ir_value[2] = left 
+    uint32_t center;
+    uint32_t right;
+    uint32_t left; 
 } adc_readings_t;
 
 //=========================================
@@ -57,9 +56,8 @@ void ADC1_SharpIR_Seq2_Init(void);
 void ADC1_SharpIR_Seq2_Enable(void);
 void ADC1_SharpIR_Seq2_Disable(void);
 uint32_t ADC1_Single_Channel_InSeq2(void);
-void ADC1_Three_Channel_InSeq2_Test(unsigned long* left, unsigned long* center, unsigned long* right);
-void ADC1_Three_Channel_InSeq2(adc_readings_t* readings);
-// uint32_t ADC1_Three_Channel_InSeq2(adc_readings_t* readings); {
+void ADC1_Three_Channel_InSeq2_Test(adc_readings_t* readings);
+void ADC1_Three_Channel_InSeq2(uint32_t *center, uint32_t *right, uint32_t *left); 
 
 void ADC_Init298(void);
 void ADC_In298(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8);
