@@ -33,7 +33,7 @@ struct State {
 enum Mode_Control_States {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2, DEFAULT};
   
 STyp Mode_FSM[4] = {
-    {RED,  {INACTIVE, ACTIVE_MODE_1, ACTIVE_MODE_2, DEFAULT}},
+    {RED,  {INACTIVE, ACTIVE_MODE_1, INACTIVE, DEFAULT}},
     {BLUE, {ACTIVE_MODE_1, INACTIVE, ACTIVE_MODE_2, DEFAULT}},
     {GREEN, {ACTIVE_MODE_2, INACTIVE, ACTIVE_MODE_1, DEFAULT}},
     {PURPLE, {DEFAULT, DEFAULT, DEFAULT, DEFAULT}}
@@ -45,9 +45,13 @@ void ModeControl_Start(void){
     current = INACTIVE;
 }
 
+void GetInput(void){
+    Input = (SW1 >> 3) | (SW2);
+}
+
 void Mode_Control_FSM(void){
     LED_State_Output(Mode_FSM[current].Out);
-    // add some type of delay
+    current = MOode_FSM[current].Next[GetInput()];
 }
 */
 
