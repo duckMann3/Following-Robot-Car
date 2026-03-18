@@ -64,6 +64,7 @@ typedef enum {
 // ==============================================================
 // Object Lost Thresholding:
 #define EMERGYENCY_STOP_10CM_MAX        4000
+#define WALL_FOUND_MAX                  3000
 // Wall Follower Thresholds:
 #define WALL_FOLLOW_SIDE_THRESHOLD_MIN  3500
 #define WALL_FOLLOW_SIDE_THRESHOLD_MAX  4000

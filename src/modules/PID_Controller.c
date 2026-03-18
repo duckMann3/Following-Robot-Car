@@ -9,47 +9,6 @@
 // Team members: David Ca, Jonathan Fuentes
 #include "PID_Controller.h"
 
-/*
-real_t PID_Controller_Update(PID_Controller_t* pid, real_t error, real_t position) {
-    real_t pTerm, dTerm, iTerm;
-    pTerm = pid -> Kp * error; // Calc proportional term
-    // Calc integral state with appropriate limiting:
-    pid -> integrateState += error;
-    // Limit the integrator state if necessary:
-    if(pid -> integrateState > pid -> integrateMx) {
-        pid -> integrateState = pid -> integrateMx;
-    } else if(pid -> integrateState < pid -> integrateMin) {
-        pid -> integrateState = pid -> integrateMin;
-    }
-    // Calculate the integral term:
-    iTerm = pid -> integrateGain * pid -> integrateState;
-    // Calc the derviative:
-    dTerm = pid -> Kd * (pid -> derState - position);
-    pid -> derState = position; // Update derivative state for next iteration
-    return pTerm + iTerm + dTerm; // Return the sum of the three terms
-    real_t pTerm, dTerm, iTerm;
-    pTerm = pid->Kp * error;
-    dTerm = pid->Kd * (position - pid->derState);
-    iTerm = pid->Ki * pid->integrateState;
-
-    // Update integrator state
-    pid->integrateState += error;
-
-    // Clamp integrator state
-    if (pid->integrateState > pid->integrateMx) {
-        pid->integrateState = pid->integrateMx;
-    }
-    if (pid->integrateState < pid->integrateMin) {
-        pid->integrateState = pid->integrateMin;
-    }
-
-    // Update derivative state
-    pid->derState = position;
-
-    return pTerm + iTerm - dTerm;
-}
-*/
-
 real_t PID_Controller_Update(PID_Controller_t* pid, real_t setpoint, real_t measurement) {
     real_t error = setpoint -measurement;
 
@@ -92,18 +51,6 @@ void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_val
     } else if (*ticks > 15) {
         *object_state = OBJECT_OUT_OF_RANGE;
         *ticks = 0;
-    } // else {
-        (*ticks)++;
-    // }
-    /*
-    if((adc_value > DETECT_ON_THRESHOLD_MIN && adc_value < DETECT_ON_THRESHOLD_MAX) && *ticks > DETECT_ON_TICK_COUNT) {
-        *state = OBJECT_IN_RANGE;
-        *ticks = 0; // Reset ticks when object is detected
-    } else {
-        (*ticks)++; // Increment ticks when object is not detected
-        if(*ticks > DETECT_OFF_TICK_COUNT) { // If object has been out of range for too long, consider it out of range
-            *state = OBJECT_OUT_OF_RANGE;
-        }
-    }
-    */
+    }  
+    (*ticks)++;
 }

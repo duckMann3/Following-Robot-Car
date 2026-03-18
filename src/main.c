@@ -120,7 +120,6 @@ void Object_Follower(void) {
   static ObjectState_t object_state = OBJECT_OUT_OF_RANGE; // Keep track of Object within Range
   static direction_t   direction_change = IDLE;
   static uint32_t ticks = 0;                               // Keep track of passage of time
-  // output_string object_output;                          // For debugging
   uint8_t object_output[100];                              // For debugging
   real_t Kp = 5; // Proportional gain for simple P controller (to be tuned)
   // Measurement & Control Variables:
@@ -139,16 +138,6 @@ void Object_Follower(void) {
       Start_Both_Wheels();
       error = setpoint - adc_values.center;
       in_range = 1;
-      
-      /*
-      else if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
-        direction_change = RIGHT;
-        speed_test = adc_values.right - adc_values.center;
-        motor_controller = (MotorController_t){RIGHT, {speed_test, speed_test}};
-        Run_State_Machine(&motor_controller);
-      }
-      */
-
       if (error < 0) { // If error < 0, objecct is too close: Move Backward
         int32_t error_norm = error * -1;
         direction_change = BACKWARD;
@@ -161,14 +150,14 @@ void Object_Follower(void) {
           direction_change = LEFT;
           error_left = setpoint - adc_values.left;
           error_left = error_left * -1;
-          speed_test = Kp*error_left*0.50;
+          speed_test = Kp*error_left*0.55;
         }
         
         if(adc_values.right > adc_values.left && adc_values.right > DETECT_ON_THRESHOLD_MIN) {
           direction_change = RIGHT;
           error_right = setpoint - adc_values.right;
           error_right = error_right * -1;
-          speed_test = Kp*error_right*0.50;
+          speed_test = Kp*error_right*0.55;
         } 
       }
       motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
@@ -189,29 +178,37 @@ void Object_Follower(void) {
 }
 
 void Wall_Follower(void) {
+  MotorController_t motor_controller;
+  direction_t direction_change = IDLE;
+  static ObjectState_t object_state = OBJECT_OUT_OF_RANGE; // Keep track of Object within Range
+  static uint32_t ticks = 0;
+  uint32_t speed_test = 0;
   Wall_Follower_State_t wall_state = NONE;
-  if(adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MAX && adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
+  uint8_t fallower_output[100];                              // For debugging
+
+  Start_Both_Wheels();
+  if(adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MIN && adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
     wall_state = LEFT_WALL;
-  } else if(adc_values.right > WALL_FOLLOW_SIDE_THRESHOLD_MAX && adc_values.right < WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
-    wall_state = RIGHT_WALL;
-  } else {
-    wall_state = NONE; 
-    State = INACTIVE; // If no wall is detected, stop and reset to inactive state
-  }
-  /*
-    if(adc_values.center < DETECT_ON_THRESHOLD_MAX) { // If NO object is close to center sensor, move forward
-      MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
-      Run_State_Machine(&motor_controller);
-    } else if (adc_values.center > DETECT_ON_THRESHOLD_MAX) { // If object is close to center sensor, turn left
-      MotorController_t motor_controller = {FORWARD, {STOP, SPEED_60}};
-      Run_State_Machine(&motor_controller);   
+    if(adc_values.center > WALL_FOUND_MAX) {
+      Stop_Both_Wheels();
+      direction_change = LEFT;
+      speed_test = 3500;
+    } else if (adc_values.center < EMERGYENCY_STOP_10CM_MAX) {
+      Start_Both_Wheels();
+      direction_change = FORWARD;
+      speed_test = 6800;
+
     }
-    Variable_Delay(15);
-  } else if(adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MIN && adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
-    MotorController_t motor_controller = {FORWARD, {STOP, SPEED_35}};
-    Run_State_Machine(&motor_controller);   
-    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
-    Run_State_Machine(&motor_controller);
-  }
-  */
+  } 
+  // else if(adc_values.right > WALL_FOLLOW_SIDE_THRESHOLD_MAX && adc_values.right < WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
+  //   wall_state = RIGHT_WALL;
+  // } else {
+  //   wall_state = NONE; 
+  //   State = INACTIVE; // If no wall is detected, stop and reset to inactive state
+  // }
+  motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
+  Run_State_Machine(&motor_controller);
+  sprintf((char*)fallower_output, "Center %d, Left %d, Right %d, speed test: %d\n\r", adc_values.center, adc_values.left, adc_values.right, speed_test);
+  UART0_OutString(fallower_output);
+  Variable_Delay(2);
 }
