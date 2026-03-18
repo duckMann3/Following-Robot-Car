@@ -120,13 +120,14 @@ void Object_Follower(void) {
   static ObjectState_t object_state = OBJECT_OUT_OF_RANGE; // Keep track of Object within Range
   static direction_t   direction_change = IDLE;
   static uint32_t ticks = 0;                               // Keep track of passage of time
-  // output_string object_output;                             // For debugging
-  uint8_t object_output[100];                             // For debugging
+  // output_string object_output;                          // For debugging
+  uint8_t object_output[100];                              // For debugging
   real_t Kp = 5; // Proportional gain for simple P controller (to be tuned)
   // Measurement & Control Variables:
   MotorController_t motor_controller;
   uint32_t speed_test = 0;
   int32_t error = 0, error_turn = 0; 
+  int32_t error_left = 0;
   uint32_t setpoint = (SET_POINT_THRESHOLD_MAX + SET_POINT_THRESHOLD_MIN)/2;            // Target distance for following (20 cm)
   // Object In Range Logic:
   Detect_Object_State(&State, adc_values, &object_state, &ticks); 
@@ -137,25 +138,32 @@ void Object_Follower(void) {
       Start_Both_Wheels();
       error = setpoint - adc_values.center;
       in_range = 1;
-      // if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
-      //   direction_change = LEFT;
-      //   speed_test = adc_values.left - adc_values.center;
-      //   motor_controller = (MotorController_t){LEFT, {speed_test, speed_test}};
-      //   Run_State_Machine(&motor_controller);
-      // } else if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
-      //   direction_change = RIGHT;
-      //   speed_test = adc_values.right - adc_values.center;
-      //   motor_controller = (MotorController_t){RIGHT, {speed_test, speed_test}};
-      //   Run_State_Machine(&motor_controller);
-      // }
+      
+      /*
+      else if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
+        direction_change = RIGHT;
+        speed_test = adc_values.right - adc_values.center;
+        motor_controller = (MotorController_t){RIGHT, {speed_test, speed_test}};
+        Run_State_Machine(&motor_controller);
+      }
+      */
 
       if (error < 0) { // If error < 0, objecct is too close: Move Backward
         int32_t error_norm = error * -1;
         direction_change = BACKWARD;
         speed_test = Kp*error_norm*0.25;
+
       } else {         // If error > 0, object is too far: Move Forward
         direction_change = FORWARD; 
         speed_test = Kp*error;
+        if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
+          direction_change = LEFT;
+          error_left = setpoint - adc_values.left;
+          error_left = error_left * -1;
+          speed_test = Kp*error_left*0.50;
+          // motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
+          // Run_State_Machine(&motor_controller);
+        } 
       }
       motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
       Run_State_Machine(&motor_controller);
@@ -169,7 +177,7 @@ void Object_Follower(void) {
       in_range = 0;
       break;
   }
-  sprintf((char*)object_output, "Center %d, Left %d, Right %d, In Range:%d, error: %d, speed test: %d\n\r", adc_values.center, adc_values.left, adc_values.right, in_range, error, speed_test);
+  sprintf((char*)object_output, "Center %d, Left %d, Right %d, In Range:%d, error: %d, error_left: %d, speed test: %d\n\r", adc_values.center, adc_values.left, adc_values.right, in_range, error, error_left, speed_test);
   UART0_OutString(object_output);
   Variable_Delay(2);
 }
