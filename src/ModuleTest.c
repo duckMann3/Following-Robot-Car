@@ -350,7 +350,6 @@ void Object_Follower_Test(void) {
     Stop_Both_Wheels();
   }
   ADC1_Three_SharpIR_Output(readings.ir_value[2], readings.ir_value[0], readings.ir_value[1]);
-
 }
 void Wall_Follower_Test(void) {
   adc_readings_t readings;

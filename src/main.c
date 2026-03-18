@@ -12,6 +12,11 @@
 // Include C library header files, microntroller header files, and 
 // project module header files. 
 
+/* Set flag for left and right follower
+ * When robot gets to the end of the wall, use the flag to
+ * determine whether to turn left or right to find wall again.
+*/
+
 // function prototypes
 #include<stdio.h>
 #include <stdint.h>
@@ -34,36 +39,41 @@ extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
 extern void WaitForInterrupt(void);
 
-void Mode_Control_Module(void);
+extern void GPIOPortF_Handler(void);
+extern void Timer3A_Handler(void);
+extern void ADC1Seq2_Handler(void);
+
 void Object_Follower(void);    
 void Wall_Follower(void);      
 
-FOLLOWER_STATES led_fsm_state = INACTIVE;
+FOLLOWER_STATES State = INACTIVE;
 adc_readings_t adc_values;
-volatile uint8_t new_data = 0;
+
+PID_Controller_t left_speed_pid;
+PID_Controller_t right_speed_pid;
+PID_Controller_t distance_control_pid;
 
 void System_Init(void);
 int main(void){	
   System_Init();
-	LED = WHITE;
-  // Timer3A_Start();
+  Timer3A_Start();
   while(1){
-    ReadADCMedianFilter_Test(&adc_values);
-    Variable_Delay(5);
-    ADC1_Three_SharpIR_Output(0, adc_values.left, adc_values.center);
-    // if(new_data) {
-    //   ADC1_Three_SharpIR_Output(adc_values.left, adc_values.center, adc_values.right);
-    //   new_data = 0; // Clear flag after processing
-    // }
-
-    Busy_Wait_Delay();
-    LED = RED;
-    Busy_Wait_Delay();
-    // if(TIMER3_RIS_R & TIMER_RIS_TATORIS){
-    //     TIMER3_ICR_R = TIMER_ICR_TATOCINT;
-    //     LED = PURPLE;
-    //     Busy_Wait_Delay();
-    // }
+    LED_State_Control(State);
+    switch(State) {
+      case INACTIVE:
+        // Stay idle, waiting for user input to activate modes
+        Stop_Both_Wheels();
+        break;
+      case ACTIVE_MODE_1:
+        Object_Follower();
+        break;
+      case ACTIVE_MODE_2:
+        Wall_Follower();
+        break;
+      default:
+        State = INACTIVE; // Reset to safe state on invalid state
+        break;
+    }
   }
 }
 // ===================================
@@ -87,41 +97,107 @@ void System_Init(void) {
   PortD_PWM_Init();
   PortB_Direction_Init();
   PWM_M1_Init();
-  // QEI Init:
-  QEI0_PortD_Init();
-  QEI1_PortC_Init();
-  QEIM0_Motor_1_Init();
-  QEIM1_Motor_2_Init();
+  // Initialize PID Controllers:
+  // left_speed_pid       = (PID_Controller_t){0.08, 0.0, 0.0, TS_SEC, -80.0, 80.0, -20.0, 20.0};
+  // right_speed_pid      = (PID_Controller_t){18.0, 10.0, 0.0, TS_SEC, -3000.0, 3000.0, -1000.0, 1000.0};
+  // distance_control_pid = (PID_Controller_t){18.0, 10.0, 0.0, TS_SEC, -3000.0, 3000.0, -1000.0, 1000.0};
   EnableInterrupts();
 }
 
 void GPIOPortF_Handler(void) {
   Simple_Btn_Debounce();
-  if(SW1_Is_Pressed()) {
-  } else if(SW2_Is_Pressed()) {
-  }
+  LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
   SW_Intrpt_Clear();
 }
 
-// void ADC1Seq2_Handler(void) {
-//     adc_readings_t adc_values;
-//     ADC1_ISC_R = ADC_ISC_IN2; // Acknowledge interrupt
-//     ReadADCMedianFilter_Test(&adc_values);
-//     Variable_Delay(5);
-//     ADC1_Three_SharpIR_Output(adc_values.right, adc_values.left, adc_values.center);
-// }
-void Timer3A_Handler(void) {
-  TIMER3_ICR_R = TIMER_ICR_TATOCINT;  // Clear Timer3A interrupt flag
-  ADC1_PSSI_R |= ADC_ACTSS_ASEN2; // Initiate SS2
-  Busy_Wait_Delay();
-  LED = PURPLE;
-  Busy_Wait_Delay();
-}
 void ADC1Seq2_Handler(void){
-     ADC1_ISC_R = ADC_ISC_IN2;   // Acknowledge interrupt
-     // ADC1_PSSI_R = ADC_ACTSS_ASEN2; // Initiate SS2
-     adc_values.center = ADC1_SSFIFO2_R & 0xFFF;
-     adc_values.right = ADC1_SSFIFO2_R & 0xFFF;
-     adc_values.left = ADC1_SSFIFO2_R & 0xFFF;
-    new_data = 1; // Set flag to indicate new data is available
+  ADC1_ISC_R = ADC_ISC_IN2;   // Acknowledge interrupt
+  ReadADCMedianFilter_Test(&adc_values);
+}
+
+void Object_Follower(void) {
+  // Helper Variables:
+  static ObjectState_t object_state = OBJECT_OUT_OF_RANGE; // Keep track of Object within Range
+  static direction_t   direction_change = IDLE;
+  static uint32_t ticks = 0;                               // Keep track of passage of time
+  // output_string object_output;                             // For debugging
+  uint8_t object_output[100];                             // For debugging
+  real_t Kp = 5; // Proportional gain for simple P controller (to be tuned)
+  // Measurement & Control Variables:
+  MotorController_t motor_controller;
+  uint32_t speed_test = 0;
+  int32_t error = 0, error_turn = 0; 
+  uint32_t setpoint = (SET_POINT_THRESHOLD_MAX + SET_POINT_THRESHOLD_MIN)/2;            // Target distance for following (20 cm)
+  // Object In Range Logic:
+  Detect_Object_State(&State, adc_values, &object_state, &ticks); 
+
+  uint8_t in_range; 
+  switch(object_state) {
+    case OBJECT_IN_RANGE:
+      Start_Both_Wheels();
+      error = setpoint - adc_values.center;
+      in_range = 1;
+      // if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
+      //   direction_change = LEFT;
+      //   speed_test = adc_values.left - adc_values.center;
+      //   motor_controller = (MotorController_t){LEFT, {speed_test, speed_test}};
+      //   Run_State_Machine(&motor_controller);
+      // } else if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
+      //   direction_change = RIGHT;
+      //   speed_test = adc_values.right - adc_values.center;
+      //   motor_controller = (MotorController_t){RIGHT, {speed_test, speed_test}};
+      //   Run_State_Machine(&motor_controller);
+      // }
+
+      if (error < 0) { // If error < 0, objecct is too close: Move Backward
+        int32_t error_norm = error * -1;
+        direction_change = BACKWARD;
+        speed_test = Kp*error_norm*0.25;
+      } else {         // If error > 0, object is too far: Move Forward
+        direction_change = FORWARD; 
+        speed_test = Kp*error;
+      }
+      motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
+      Run_State_Machine(&motor_controller);
+      break;
+    case OBJECT_OUT_OF_RANGE:
+      Stop_Both_Wheels();
+      in_range = 0;
+      break;
+    default:
+      Stop_Both_Wheels();
+      in_range = 0;
+      break;
+  }
+  sprintf((char*)object_output, "Center %d, Left %d, Right %d, In Range:%d, error: %d, speed test: %d\n\r", adc_values.center, adc_values.left, adc_values.right, in_range, error, speed_test);
+  UART0_OutString(object_output);
+  Variable_Delay(2);
+}
+
+void Wall_Follower(void) {
+  Wall_Follower_State_t wall_state = NONE;
+  if(adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MAX && adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
+    wall_state = LEFT_WALL;
+  } else if(adc_values.right > WALL_FOLLOW_SIDE_THRESHOLD_MAX && adc_values.right < WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
+    wall_state = RIGHT_WALL;
+  } else {
+    wall_state = NONE; 
+    State = INACTIVE; // If no wall is detected, stop and reset to inactive state
+  }
+  /*
+    if(adc_values.center < DETECT_ON_THRESHOLD_MAX) { // If NO object is close to center sensor, move forward
+      MotorController_t motor_controller = {FORWARD, {SPEED_60, SPEED_60}};
+      Run_State_Machine(&motor_controller);
+    } else if (adc_values.center > DETECT_ON_THRESHOLD_MAX) { // If object is close to center sensor, turn left
+      MotorController_t motor_controller = {FORWARD, {STOP, SPEED_60}};
+      Run_State_Machine(&motor_controller);   
+    }
+    Variable_Delay(15);
+  } else if(adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MIN && adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MAX) {
+    MotorController_t motor_controller = {FORWARD, {STOP, SPEED_35}};
+    Run_State_Machine(&motor_controller);   
+    MotorController_t motor_controller = {FORWARD, {SPEED_35, SPEED_35}};
+    Run_State_Machine(&motor_controller);
+  }
+  */
 }
