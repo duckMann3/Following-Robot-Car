@@ -162,6 +162,7 @@ void Object_Follower(void) {
           error_left = setpoint - adc_values.left;
           error_left = error_left * -1;
           speed_test = Kp*error_left*0.50;
+        }
         
         if(adc_values.right > adc_values.left && adc_values.right > DETECT_ON_THRESHOLD_MIN) {
           direction_change = RIGHT;
