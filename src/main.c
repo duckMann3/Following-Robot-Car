@@ -128,6 +128,7 @@ void Object_Follower(void) {
   uint32_t speed_test = 0;
   int32_t error = 0, error_turn = 0; 
   int32_t error_left = 0;
+  int32_T error_right = 0;
   uint32_t setpoint = (SET_POINT_THRESHOLD_MAX + SET_POINT_THRESHOLD_MIN)/2;            // Target distance for following (20 cm)
   // Object In Range Logic:
   Detect_Object_State(&State, adc_values, &object_state, &ticks); 
@@ -161,8 +162,12 @@ void Object_Follower(void) {
           error_left = setpoint - adc_values.left;
           error_left = error_left * -1;
           speed_test = Kp*error_left*0.50;
-          // motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
-          // Run_State_Machine(&motor_controller);
+        
+        if(adc_values.right > adc_values.left && adc_values.right > DETECT_ON_THRESHOLD_MIN) {
+          direction_change = RIGHT;
+          error_right = setpoint - adc_values.right;
+          error_right = error_right * -1;
+          speed_test = Kp*error_right*0.50;
         } 
       }
       motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
