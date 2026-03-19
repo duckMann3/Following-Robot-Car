@@ -1,0 +1,321 @@
+<div align="center">
+  
+# Project Report  
+---
+
+<img width="770" height="717" alt="image" src="https://github.com/user-attachments/assets/b6bfdc50-95bf-4ea0-94c4-216e01c7c104" />
+
+
+California State University, Long Beach 
+
+Department of Computer Engineering & Computer Science  
+
+**Project Title: Obstacle and Wall Following Robot**  
+**Course:** CECS 347 - Embedded Systems (II)  
+**Project Number: 2**  
+**Team Number: 11**  
+**Instructor: Min He**  
+**Submission Date: 03/25/26**  
+**Team Members: David Ca & Jonathan Fuentes**  
+
+</div>
+---
+
+# Table of Contents
+
+*(Generate automatically if exporting to PDF)*
+
+---
+
+# 1. Introduction
+
+## 1.1 Project Objective
+
+Describe the technical objective of the system.
+
+## 1.2 System Overview
+
+Provide a high-level explanation of how the system operates and how users interact with it.
+
+---
+
+# 2. Requirements & Constraints
+
+## 2.1 Functional Requirements
+
+### Initialization & General Requirements
+- RQ-01: Battery pack with 6 AA batteries.
+- RQ-02: Interface 3 IR Sensors
+- RQ-03: Initialize PWM
+- RQ-04: Initialize ADC
+- RQ-05: INITIAL STATE Robot starts in INACTIVE STATE
+### Switch Functions
+- RQ-06: Switch 1 (PF4): Toggle Activate / Deactivate
+- RQ-07: Switch 2 (PF0): Toggle Mode (only when active)
+- RQ-08: Pressing Switch 2 while inactive has NO EFFECT
+- RQ-09: When activated, or when switching modes, the robot performs **10 consecutive sensor readings** before executing behavior.
+### Mode 1 - Object Follower
+- RQ-10: Maintain a fixed distance of 20 cm from object in front.
+- RQ-11: Move forward if object moves forward.
+- RQ-12: Move backward if object moves backward.
+- RQ-13: Turn left if object turns left, including forward & backwards.
+- RQ-14: Turn right if object turns right, including forward & backward.
+- RQ-15: Stop if object stops.
+- RQ-16: Stop if object is out of range.
+- RQ-17: **Emergency Stop Condition**: If an object is placed closer than 10 cm in front, the robot stops and transitions to INACTIVE_STATE (LED RED).
+### Mode 2 - Wall Follower
+- RQ-18: Follow a wall while maintaining a safe distance (10 cm).
+- RQ-19: Detect whether a wall is closer on the left or right.
+- RQ-20: Follow one wall (right wall).
+- RQ-21: Does not touch any wall or obstacle.
+- RQ-22: **Emergency Stop Condition**: If an object is placed closer than 10 cm, the robot stops and transitions to INACTIVE_STATE.
+## 2.2 Design & Hardware Constraints
+
+### Hardware Constraints
+- CN-01: **ADC0 Sample Sequencers 2 and 3** may **NOT** be used.
+### Timing Constraints
+- CN-02: The system clock must operate between **16 MHz and 80 MHz**.
+### Safety Constraints
+- CN-03: The robot must **stop immediately** if an object is closer than **10 cm**.  
+- CN-04: Disconnect external power supply from Launchpad VBUS pin when debugging or downloading code.  
+- CN-05: Maintain a safe distance from the wall (10cm).
+
+---
+
+# 3. Design Alternatives & Architecture
+
+## 3.1 Design Alternative A
+
+Our plan for solution A is to use 
+
+### Hardware Plan
+Different GPIO pin assignments, different PWM module choices, different ADC choices.
+
+- ***System Clock:*** 40 MHz
+- ***ADC:***
+    - **ADC Module:** ADC1
+    - ***Sample Sequencer:*** SS2 (multi-step sequencer)
+    - ***ADC Inputs & Pins:***
+        - **AIN0:** PE3 (SIS 3)
+        - **AIN1:** PE2 (SIS 2)
+        - **AIN2:** PE1 (SIS 0)
+    - ***Trigger Mode: GPTM Timer Trigger:***
+        - Fixed control period for repeated sampling
+        - **Timer0A:** PB6
+    - ***Sampling Rate:*** 125 ksps
+- ***PWM:***
+    - ***PWM Block:*** Module 1, Generator 0 & 1
+    - **M1PWM0:** PD0
+    - **M1PWM1:** PD1
+    - ***Frequency:*** 10-20 kHz (pick a range during testing)
+    - ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster than the other). This must be tested.
+        - Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.
+- ***Power Board:***
+    - DIR Left: PC0
+    - DIR Right: PC1
+### Software Implementation Method
+FSM states: Inactive (RED), Object Follower (BLUE), Wall Follower (GREEN)
+- Control update happens at each ADC completion ISR:
+    1. Read 3-sample FIFO from SS2
+    2. Compute error terms (Mode 1 or Mode 2)
+    3. Compute control outputs
+    4. Update duty cycles for PD0/PD1 and direction pins (adjust for desired movement)
+### Risks & Tradeoffs
+
+
+---
+
+## 3.2 Design Alternative B
+Our plan for solution B is to demonstrate different hardware architecture and to test how our design can be improved with other configuration for ADC and PWM. This design is riskier because of more pin muxing and interrupts. We will be using SS3 too, which could lead to staggered sensor updates.
+### Hardware Plan
+*Different GPIO pin assignments, different PWM module choices, different ADC choices.*
+- ***System Clock:*** 40 MHz
+- ***ADC:***
+    - **ADC Module:** ADC1
+    - ***Sample Sequencer:*** SS3 (single-step sequencer)
+    - ***ADC Inputs & Pins:***
+        - **AIN0:** PE3 (SIS 3)
+        - **AIN1:** PE2 (SIS 2)
+        - **AIN2:** PE1 (SIS 0)
+    - ***Trigger Mode: Software Triggered:***
+        - Loop Iteration 1: SS3 samples AIN0
+        - Loop Iteration 2: SS3 samples AIN1
+        - Loop Iteration 3: SS3 samples AIN2
+    - ***Sampling Rate:*** 125 ksps
+- ***PWM:***
+    - ***PWM Block:*** Module 1, Generator 1
+    - **M0PWM2:** PB4
+    - **M0PWM3:** PB5
+    - ***Frequency:*** 10-20 kHz (pick a range during testing)
+    - ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster tahn the other). This must be tested.
+        - Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.
+- ***Power Board:***
+    - DIR Left: PA6
+    - DIR Right: PA7
+- ***Motor Encoder:***
+    - Use both Quadrature Encoder Interface (QEI) Modules:
+        - ELA: PD6
+        - ELB: PD7
+        - ERA: PC5
+        - ERB: PC6
+### Software Implementation Method
+- "If-Statement" behavior:
+    - Poll or trigger ADC sample
+    - Update whichever sensor reading is available
+    - If Mode 1: Apply object-follow decisions
+    - If Mode 2: Apply wall-follow decisions
+    - Update PWM +DIR pins
+- Encoders may still use interrupts, but our main decision logic is polling-driven.
+### Risks & Tradeoffs
+
+---
+
+## 3.3 Design Comparison Table
+
+| Criteria | Design A | Design B |
+|----------|----------|----------|
+|          |          |          |
+
+---
+
+## 3.4 Final Design Selection & Justification
+
+We decided to go with a mix of Design Option A & B. 
+
+---
+
+# 4. System Architecture
+
+## 4.1 Block Diagram
+
+*(Insert diagram)*
+
+## 4.2 Module Decomposition
+
+#### IRSensor.c / IRSensor.h
+#### LED_FSM.c / LED_FSM.h
+#### Motor_Controller.c / Motor_Controller.h
+#### PID_Controller.c / PID_Controller.h
+## 4.3 Call Graph
+![Call Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/call_graph.png)
+## 4.4 Data Flow Diagram
+![Data Flow Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/data_flow_graph.png)
+## 4.5 Software Flowchart
+
+---
+
+# 5. Module Implementation & Testing
+
+## 5.1 Module List and Responsibility
+
+#### PLL_UART
+The PLL_UART module is responsible for initializing the PLL clock frequency to 40Mhz. This is the frequency that we decided to go with since it's between the range of 16Mhz - 80Mhz that is required from the hardware specifications. 
+#### LED_FSM
+The LED_FSM module is responsible
+#### ADC_SHARP_IR
+The ADC_SHARP_IR module
+#### SPEED_CONTROLLER
+#### DIRECTION_CONTROLLER
+#### MODE_CONTROL
+
+## 5.2 Module Test Strategy
+
+#### PLL_UART
+In our module test for PLL_UART we decided to initialize the PLL output to 40Mhz and then use that clock frequency to output to the serial terminal on our computer via UART0 and print out the message "Hello, World! PLL test using UART output.\n\r" with a baud rate of 115200. This would provide us sufficient evidence that UART and PLL have been configured properly.
+
+
+
+## 5.3 Module Test Summary Table
+
+| Module               | Test ID  | Test Type                                                               | Evidence Reference        |
+| -------------------- | -------- | ----------------------------------------------------------------------- | ------------------------- |
+| PLL_UART             | TC-M1-01 | Normal Test Case: Initialize PLL to 40Mhz.                              | `/evidence/MOD-TC-001.md` |
+| PLL_UART             | TC-M1-02 | Edge Test Case: Configured improper initialziation                      | `/evidence/MOD-TC-001.md` |
+| PLL_UART             | TC-M1-03 | Normal Test Case: UART prints to serial terminal.                       | `/evidence/MOD-TC-001.md` |
+| LED_FSM              | TC-M2-01 | Normal Test Case: Change LED based on current state.                    | `/evidence/MOD-TC-003.md` |
+| LED_FSM              | TC-M2-02 | Normal Test Case: Change state based on switch press.                   | `/evidence/MOD-TC-003.md` |
+| LED_FSM              | TC-M2-03 | Edge Test Case: Default to STOP_MOTOR LED state                         | `/evidence/MOD-TC-003.md` |
+| ADC_SHARP_IR         | TC-M3-01 | Normal Test Case: Take input from 3 ADC sensor channels                 | `/evidence/MOD-TC-004.md` |
+| ADC_SHARP_IR         | TC-M3-02 | Normal Test Case: Print ADC output to terminal                          | `/evidence/MOD-TC-005.md` |
+| ADC_SHARP_IR         | TC-M3-03 | Edge Test Case: No readings on Sharp IR sensor                          | `/evidence/MOD-TC-005.md` |
+| SPEED_CONTROLLER     | TC-M4-01 | Normal Test Case: Change the speed of each motor through FSM            | `/evidence/MOD-TC-007.md` |
+| SPEED_CONTROLLER     | TC-M4-02 | Normal Test Case: Go through each speed state                           | `/evidence/MOD-TC-007.md` |
+| SPEED_CONTROLLER     | TC-M4-03 | Edge Test Case: FSM doesn't go through each speed state                 | `/evidence/MOD-TC-007.md` |
+| DIRECTION_CONTROLLER | TC-M5-01 | Normal Test Case: Show different movement states of the motors          | `/evidence/MOD-TC-009.md` |
+| DIRECTION_CONTROLLER | TC-M5-02 | Normal Test Case: Go through all different FSM states for motor control | `/evidence/MOD-TC_009.md` |
+| DIRECTION_CONTROLLER | TC-M5-03 | Edge Test Case: FSM doesn't go through each direction state             | `/evidence/MOD-TC_009.md` |
+| MODE_CONTROL         | TC-M6-01 | Normal Test Case: Switch case statement for different mode states       | `/evidence/MOD-TC-011.md` |
+| MODE_CONTROL         | TC-M6-02 | Normal Test Case: Change state based on initial_state value             | `/evidence/MOD-TC-011.md` |
+| MODE_CONTROL         | TC-M6-03 | Edge Test Case: Default to Stop_Both_Wheels() state                     | `/evidence/MOD-TC-011.md` |
+## 5.4 Team Assignment
+
+
+
+---
+
+# 6. System Integration & Validation
+
+## 6.1 Integration Order & Rationale
+1. `drivers/`: GPIO, Timers, & UART
+	- **GPIO:** The first peripheral that we integrated was GPIO, specifically PortF for the on-board switches (PF4 & PF0) & LEDs (PF3-1). We also initialized the interrupts for the switches here too in single, falling edge trigger mode. We chose to set up GPIOs first because it was the easiest to implement then test immediately.
+    - **Timers:** Next, setting up the system clock and timers were the easiest, such as PLL and any busy wait or variable delays used for simple timing checks. This was implemented next, because we wanted to write tests next using UART.
+	- **UART:** Finally, for the first part of driver initialization, we wrote UART. The purpose of this was to print out the ADC values in order to check them progressively, instead of using a hardware debugger or logic analyzer. Using such tools can be inaccurate or tedious to set up and troubleshoot. UART became our final test to check if both PLL and the switches were working properly using visual, serial output. 
+2. `drivers`/: ADC & PWM
+	- **PWM:** After finishing the initial drivers, we moved on to PWM. We chose this to implement first because it was the next easiest peripheral to implemented following the lectures in class. In the corresponding PWM files, we used Module 1, Generators 0 and 1. Also, we wrote the basic commands for stopping, starting, and turning left/right for the Romi Chassis. These functions are in the drivers folder because they modify registers, which aligns with design details recommended in the lecture on embedded systems design that features design patterns like encapsulation and OOP principles.
+    - **ADC:** ADC was by far the most challenging to operate, but UART made testing smoother. In the ADC files, we initialized the ADC Module 1 for Channels 0, 1, and 2 using Sample Sequencer 2. This was the final driver we implemented due to its complexity, and the fact that it was the last topic we covered thus far.
+3. `drivers/`: QEI - Quadrature Encoder Interface (Extraneous)
+	- **QEI:** This is labeled extraneous, because we wanted to implement something extra for more precise motor control. Considering that QEI is in similar robot design, such as Micromouse, we wanted to give this peripheral a shot. So, we decided to implement QEI, which is used in conjunction with the Romi Chassis's on-board motor encoders. The purpose of QEI is to create a feedback loop (more specifically a PID controller) that would take in the readings of QEI (i.e: velocity and direction) and adjust PWM. The hope is to create a smooth controller system in conjunction with ADC and PWM for smooth turns, straight direction control, and sharper turns. 
+4. `modules/`: LED FSM, Motor Controller & IR Sensor
+	- **LED FSM:** In modules, this was implemented first, because again, LEDs and switches are the easiest to debug and work with. In summary, our design handles both the state of the object/wall follower robot as well as the LED output. An additional UART output function was used to test if LED failed.
+	 - **Motor Controller:** Next, we implemented motor controller, which has functions that are used to manipulate the speed and direction of the robot. Also, `typedef enum` and `typedef struct` are declared in the header files to further abstract our design through encapsulation. The purpose is to improve code readability and maximize code prediction when debugging.
+	- **IR Sensor:** This file contains sharp IR sensor reading functions as well as implementation for several filters (FIR, IIR, and moving median). This was our final implementation because it was the most difficult and complex to debug.
+## 6.2 System-Level Test Matrix
+
+| Requirement                                                                | System Test Method | Evidence                                    | Pass/Fail |
+|----------------------------------------------------------------------------|--------------------|---------------------------------------------|-----------|
+| System should go through different speed states depending on ADC input     | PWM Speed Test     | `/evidence/Step3_ModuleTests/MOD-TC-009.md` | PASS      |
+| System should take input for 3 channels and change state depending on mode  | Mode Control Test  | `/evidence/Step3_ModuleTests/MOD-TC-011.md` | PASS      |
+| System should change LED color based off of the current state in each mode | LED FSM Test       | `/evidence/Step3_ModuleTests/MOD-TC-003.md` | PASS      |
+## 6.3 Team Assignment
+
+---
+
+# 7. Claim–Evidence–Reasoning (CER)
+
+| Claim                                                  | Evidence                                                                                                                                                                                                  | Reasoning                                                                                               |
+|--------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| System meets response time requirements                | [UART Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-001.md)                        | The UART print to terminal shows successful initialization of PLL to 40Mhz.                             |
+| ADC takes 3 channel input from 3 sharp IR sensors      | [3 Channel Sharp IR Visualization](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-004.md) | This plot updates with the 3 channel ADC input.                                                         |
+| Able to change the on-board LED based on current state | [LED FSM Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-003.md)                     | This test shows a change in state, based on switch input, that changes the color of the LED.            |
+| Able to change direction based on ADC input            | [Mode Control Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-011.md)                | We need the robot to change FSM states based on the 3-channel input from the ADC, this test shows this. |
+### AI Rejected Suggestion
+
+One instance of AI was for ADC debugging and comparison, which was done by David for Step 4, test method and integration of ADC. The issue we encountered as that our ADC1 wasn't working, but when we tried ADC0 from ADC3Sample zip it worked. However, we rejected the AI's proposed solution as we were able to fix the ADC1 ourselves. 
+
+---
+
+# 8. Demonstration Summary
+
+- Describe the demo scenario.
+- Describe the robustness condition tested.
+- Summarize observed behavior.
+- Provide link to demonstration video.
+
+---
+
+# 9. Conclusion
+
+- Summary of technical achievements  
+- Major challenges and solutions  
+- Key lessons learned  
+
+Through this project we were able to build two different modes for the follower robot which were object and wall-following respectively.
+
+---
+
+# 10. References
+
+List AI log, datasheets, textbooks, technical documentation, and online sources in a consistent citation format.
+
+- TM4C Datasheet: https://www.ti.com/lit/ds/symlink/tm4c123gh6pm.pdf
+- 
