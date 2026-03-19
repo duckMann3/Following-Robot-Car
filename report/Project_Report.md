@@ -314,6 +314,20 @@ Through this project we were able to build two different modes for the follower 
 # 10. References
 
 List AI log, datasheets, textbooks, technical documentation, and online sources in a consistent citation format.
-
-- TM4C Datasheet: https://www.ti.com/lit/ds/symlink/tm4c123gh6pm.pdf
-- 
+#### TM4C123
+- [TM4C Datasheet](https://www.ti.com/lit/ds/symlink/tm4c123gh6pm.pdf)
+- [University of Texas - TM4C123 I/O Registers: See ADC Programming for ADC Timer Trigger Mode](https://users.ece.utexas.edu/~valvano/EE445L/ebook/TM4C123.htm#T_2)
+#### Quadrature Encoder Interface 
+- [Using the Quadrature Encoder Interface on the Tiva C Launchpad](https://ioprog.com/2023/06/28/using-the-quadrature-encoder-interface-on-the-tiva-c-launchpad/)
+- [Quadrature Encoder Interface (QEI) with Rotary Encoder](https://encs4110.me/examples/qei-encoder)
+- [YouTube - Understanding & Using Quadrature Encoders](https://youtu.be/o1Oev-B7ScM?si=WrVJiA5tw7A_aALN)
+#### PID Controller
+- [PID without PhD](https://web2.qatar.cmu.edu/~gdicaro/16311-Fall17/slides/PID-without-PhD.pdf)
+- [PID Controller in C: How to Implement](https://simonebertonilab.com/pid-controller-in-c/)
+#### C Syntax
+- [GNU Manual - Structures](https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Structures.html)
+- [GeeksforGeeks - C Structures](https://www.geeksforgeeks.org/c/structures-c/)
+- [DEV - Compound Literals in C](https://dev.to/pauljlucas/compound-literals-in-c-5d5)
+- [cppreference - struct & union initialization](https://en.cppreference.com/w/c/language/struct_initialization.html)
+- [cppreference (C99) - Compound Literals](https://en.cppreference.com/w/c/language/compound_literal.html)
+- [innercomputing - Designated Initializers](https://www.innercomputing.com/blog/designated-initializers-and-compound-literals-in-c)
