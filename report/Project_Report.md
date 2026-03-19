@@ -91,34 +91,34 @@ Our plan for solution A is to use
 Different GPIO pin assignments, different PWM module choices, different ADC choices.
 
 - ***System Clock:*** 40 MHz
-- ***ADC:***
-    - **ADC Module:** ADC1
-    - ***Sample Sequencer:*** SS2 (multi-step sequencer)
-    - ***ADC Inputs & Pins:***
-        - **AIN0:** PE3 (SIS 3)
-        - **AIN1:** PE2 (SIS 2)
-        - **AIN2:** PE1 (SIS 0)
-    - ***Trigger Mode: GPTM Timer Trigger:***
-        - Fixed control period for repeated sampling
-        - **Timer0A:** PB6
-    - ***Sampling Rate:*** 125 ksps
-- ***PWM:***
-    - ***PWM Block:*** Module 1, Generator 0 & 1
-    - **M1PWM0:** PD0
-    - **M1PWM1:** PD1
-    - ***Frequency:*** 10-20 kHz (pick a range during testing)
-    - ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster than the other). This must be tested.
-        - Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.
-- ***Power Board:***
-    - DIR Left: PC0
-    - DIR Right: PC1
+- ***ADC:***  
+    - **ADC Module:** ADC1  
+    - ***Sample Sequencer:*** SS2 (multi-step sequencer)  
+    - ***ADC Inputs & Pins:***  
+        - **AIN0:** PE3 (SIS 3)  
+        - **AIN1:** PE2 (SIS 2)  
+        - **AIN2:** PE1 (SIS 0)  
+    - ***Trigger Mode: GPTM Timer Trigger:***  
+        - Fixed control period for repeated sampling  
+        - **Timer0A:** PB6  
+    - ***Sampling Rate:*** 125 ksps  
+- ***PWM:***  
+    - ***PWM Block:*** Module 1, Generator 0 & 1  
+    - **M1PWM0:** PD0  
+    - **M1PWM1:** PD1  
+    - ***Frequency:*** 10-20 kHz (pick a range during testing)  
+    - ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster than the other). This must be tested.  
+        - Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.  
+- ***Power Board:***  
+    - DIR Left: PC0  
+    - DIR Right: PC1  
 ### Software Implementation Method
-FSM states: Inactive (RED), Object Follower (BLUE), Wall Follower (GREEN)
-- Control update happens at each ADC completion ISR:
-    1. Read 3-sample FIFO from SS2
-    2. Compute error terms (Mode 1 or Mode 2)
-    3. Compute control outputs
-    4. Update duty cycles for PD0/PD1 and direction pins (adjust for desired movement)
+FSM states: Inactive (RED), Object Follower (BLUE), Wall Follower (GREEN)  
+- Control update happens at each ADC completion ISR:  
+    1. Read 3-sample FIFO from SS2  
+    2. Compute error terms (Mode 1 or Mode 2)  
+    3. Compute control outputs  
+    4. Update duty cycles for PD0/PD1 and direction pins (adjust for desired movement)  
 ### Risks & Tradeoffs
 
 
@@ -127,44 +127,44 @@ FSM states: Inactive (RED), Object Follower (BLUE), Wall Follower (GREEN)
 ## 3.2 Design Alternative B
 Our plan for solution B is to demonstrate different hardware architecture and to test how our design can be improved with other configuration for ADC and PWM. This design is riskier because of more pin muxing and interrupts. We will be using SS3 too, which could lead to staggered sensor updates.
 ### Hardware Plan
-*Different GPIO pin assignments, different PWM module choices, different ADC choices.*
-- ***System Clock:*** 40 MHz
-- ***ADC:***
-    - **ADC Module:** ADC1
-    - ***Sample Sequencer:*** SS3 (single-step sequencer)
-    - ***ADC Inputs & Pins:***
-        - **AIN0:** PE3 (SIS 3)
-        - **AIN1:** PE2 (SIS 2)
-        - **AIN2:** PE1 (SIS 0)
-    - ***Trigger Mode: Software Triggered:***
-        - Loop Iteration 1: SS3 samples AIN0
-        - Loop Iteration 2: SS3 samples AIN1
-        - Loop Iteration 3: SS3 samples AIN2
-    - ***Sampling Rate:*** 125 ksps
-- ***PWM:***
-    - ***PWM Block:*** Module 1, Generator 1
-    - **M0PWM2:** PB4
-    - **M0PWM3:** PB5
-    - ***Frequency:*** 10-20 kHz (pick a range during testing)
-    - ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster tahn the other). This must be tested.
-        - Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.
-- ***Power Board:***
-    - DIR Left: PA6
-    - DIR Right: PA7
-- ***Motor Encoder:***
-    - Use both Quadrature Encoder Interface (QEI) Modules:
-        - ELA: PD6
-        - ELB: PD7
-        - ERA: PC5
-        - ERB: PC6
+*Different GPIO pin assignments, different PWM module choices, different ADC choices.*  
+- ***System Clock:*** 40 MHz  
+- ***ADC:***  
+    - **ADC Module:** ADC1  
+    - ***Sample Sequencer:*** SS3 (single-step sequencer)  
+    - ***ADC Inputs & Pins:***  
+        - **AIN0:** PE3 (SIS 3)  
+        - **AIN1:** PE2 (SIS 2)  
+        - **AIN2:** PE1 (SIS 0)  
+    - ***Trigger Mode: Software Triggered:***  
+        - Loop Iteration 1: SS3 samples AIN0  
+        - Loop Iteration 2: SS3 samples AIN1  
+        - Loop Iteration 3: SS3 samples AIN2  
+    - ***Sampling Rate:*** 125 ksps  
+- ***PWM:***  
+    - ***PWM Block:*** Module 1, Generator 1  
+    - **M0PWM2:** PB4  
+    - **M0PWM3:** PB5  
+    - ***Frequency:*** 10-20 kHz (pick a range during testing)  
+    - ***Duty Cycles:*** This will be independent per motor (i.e: one motor could be faster tahn the other). This must be tested.  
+        - Write different compare values (CMPA/CMPB) while sharing the same LOAD/period.  
+- ***Power Board:***  
+    - DIR Left: PA6  
+    - DIR Right: PA7  
+- ***Motor Encoder:***  
+    - Use both Quadrature Encoder Interface (QEI) Modules:  
+        - ELA: PD6  
+        - ELB: PD7  
+        - ERA: PC5  
+        - ERB: PC6  
 ### Software Implementation Method
-- "If-Statement" behavior:
-    - Poll or trigger ADC sample
-    - Update whichever sensor reading is available
-    - If Mode 1: Apply object-follow decisions
-    - If Mode 2: Apply wall-follow decisions
-    - Update PWM +DIR pins
-- Encoders may still use interrupts, but our main decision logic is polling-driven.
+- "If-Statement" behavior:  
+    - Poll or trigger ADC sample  
+    - Update whichever sensor reading is available  
+    - If Mode 1: Apply object-follow decisions  
+    - If Mode 2: Apply wall-follow decisions  
+    - Update PWM +DIR pins  
+- Encoders may still use interrupts, but our main decision logic is polling-driven.  
 ### Risks & Tradeoffs
 
 ---
@@ -221,8 +221,7 @@ The ADC_SHARP_IR module
 
 #### PLL_UART
 In our module test for PLL_UART we decided to initialize the PLL output to 40Mhz and then use that clock frequency to output to the serial terminal on our computer via UART0 and print out the message "Hello, World! PLL test using UART output.\n\r" with a baud rate of 115200. This would provide us sufficient evidence that UART and PLL have been configured properly.
-
-
+#### LED_FSM
 
 ## 5.3 Module Test Summary Table
 
