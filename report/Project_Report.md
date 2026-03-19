@@ -3,8 +3,7 @@
 # Project Report  
 ---
 
-<img width="770" height="717" alt="image" src="https://github.com/user-attachments/assets/b6bfdc50-95bf-4ea0-94c4-216e01c7c104" />
-
+<img width="770" height="717" alt="image" src="https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/img/csulb_seal.png" />
 
 California State University, Long Beach 
 
