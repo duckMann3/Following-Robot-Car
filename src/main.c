@@ -218,20 +218,20 @@ void Wall_Follower(void) {
      * This SHOULD account for the case where the robot SHOULD turn away from the wall.
      */
     if(wall_state == LEFT_WALL) {
-      if(turn_ticks == 0) {
+      if(turn_ticks != 2) {
         direction_change = FORWARD;
         turn_ticks++;
       } else {
         direction_change = LEFT;
+				error = setpoint - adc_values.left; 
         turn_ticks = 0;
       }
-      error = setpoint - adc_values.left; 
     } else if(wall_state == RIGHT_WALL) {
       error = setpoint - adc_values.right; 
       direction_change = RIGHT;
       turn_ticks = 0;
     }
-    left_speed = BASE_SPEED + (0.25*error);
+    left_speed = BASE_SPEED + (0.15*error);
     right_speed = BASE_SPEED - (0.25*error);
   } else if(adc_values.center < WALL_FOUND_MAX && wall_detected) {
     /* IF Nothing in Front && Wall NOT Detected:
@@ -239,7 +239,9 @@ void Wall_Follower(void) {
      */
     error = setpoint - adc_values.left; 
     direction_change = FORWARD;
-    left_speed = BASE_SPEED + (Kp*error);
+//    left_speed = 3000;
+//		right_speed = 3000;
+		left_speed = BASE_SPEED + (Kp*error);
     right_speed = BASE_SPEED - (Kp*error);
     Start_Both_Wheels();
   } else {
