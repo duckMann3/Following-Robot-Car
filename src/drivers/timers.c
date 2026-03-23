@@ -57,10 +57,6 @@ void Timer3A_Init(void) {
 
     TIMER3_IMR_R   = 0;                         // Disable Timer3A interrupt 
     TIMER3_ICR_R   = TIMER_ICR_TATOCINT; // Clear Timer3A timeout flag
-    // TIMER3_IMR_R  |= TIMER_IMR_TATOIM;   // Enable Timer3A timeout interrupt
-
-    // NVIC_PRI8_R = (NVIC_PRI8_R & TIMER3_INTERPT_MASK_BITS) | TIMER3_ENABLE_INTRPT_PRI_1; // Set Timer3A interrupt priority to 1
-    // NVIC_EN1_R |= (1 << (35 - 32)); // Enable Timer3A interrupt in NVIC
 }
 
 void Timer3A_Start(void) {

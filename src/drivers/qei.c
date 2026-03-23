@@ -55,19 +55,37 @@ void QEI1_PortC_Init(void) {
 void QEIM0_Motor_1_Init(void) {
     SYSCTL_RCGCQEI_R |= SYSCTL_RCGCQEI_R0; // Activate QEI Module 0
     while((SYSCTL_RCGCQEI_R & SYSCTL_RCGCQEI_R0) == 0) {}
+
 	QEI0_CTL_R &= ~QEI_CTL_ENABLE; // Disable QEI0 before configuration
 	QEI0_MAXPOS_R = 0xFFFFFFFF;    // Set maximum position (resolution)
 	QEI0_POS_R = 0; 			   // Initialize position to 0
 	
-	QEI0_CTL_R |= QEI_CTL_FILTEN; // Enable digital filter
-	QEI0_CTL_R |= QEI_CTL_SIGMODE; // Set signal mode (quadrature)
-	QEI0_CTL_R |= QEI_CTL_ENABLE; // Disable QEI0 before configuration
+	QEI0_CTL_R |= QEI_CTL_VELEN;    // Enable velocity capture	
+	QEI0_CTL_R |= QEI_CTL_VELDIV_1; // Set velocity predivider to 1 (capture every edge) (Leave it this way for now!!!) 	
+
+	QEI0_CTL_R |= QEI_CTL_FILTEN;  // Enable digital filter
+	QEI0_CTL_R &= ~QEI_CTL_SIGMODE;
+	QEI0_LOAD_R = 4000000 - 1;
+	// QEI0_CTL_R |= QEI_CTL_SIGMODE; // Set signal mode (quadrature)
+	QEI0_CTL_R |= QEI_CTL_ENABLE;  // Enable QEI
 }
 
 void QEIM1_Motor_2_Init(void) {
     SYSCTL_RCGCQEI_R |= SYSCTL_RCGCQEI_R1; // Activate QEI Module 1
     while((SYSCTL_RCGCQEI_R & SYSCTL_RCGCQEI_R1) == 0) {}
-	QEI1_CTL_R |= (QEI_CTL_ENABLE|QEI_CTL_SWAP|QEI_CTL_SIGMODE);
+
+	QEI1_CTL_R &= ~QEI_CTL_ENABLE; // Disable QEI1 before configuration
+	QEI1_MAXPOS_R = 0xFFFFFFFF;    // Set maximum position (resolution)
+	QEI1_POS_R = 0; 			   // Initialize position to 0
+	
+	QEI1_CTL_R |= QEI_CTL_VELEN;    // Enable velocity capture	
+	QEI1_CTL_R |= QEI_CTL_VELDIV_1; // Set velocity predivider to 1 (capture every edge) (Leave it this way for now!!!) 	
+
+	QEI1_CTL_R |= QEI_CTL_FILTEN;  // Enable digital filter
+	QEI1_CTL_R &= ~QEI_CTL_SIGMODE;
+	QEI1_LOAD_R = 4000000 - 1;
+	// QEI1_CTL_R |= QEI_CTL_SIGMODE; // Set signal mode (quadrature)
+	QEI1_CTL_R |= QEI_CTL_ENABLE;  // Enable QEI
 }
 
 void QEI0_Direction_Control(void) {
@@ -76,6 +94,14 @@ void QEI0_Direction_Control(void) {
 
 void QEI1_Direction_Control(void) {
 	QEI1_CTL_R ^= QEI_CTL_SWAP; // 0x00000002 Swap Signals
+}
+
+uint32_t QEI0_Get_Speed(void) {
+	return QEI0_SPEED_R; // & QEI_SPEED_M; // Current Speed Integer Value
+}
+
+uint32_t QEI1_Get_Speed(void) {
+	return QEI1_SPEED_R; // & QEI_SPEED_M; // Current Speed Integer Value
 }
 
 uint8_t QEI0_Get_Direction(void) {

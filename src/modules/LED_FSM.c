@@ -17,7 +17,6 @@ output_string led_state_str;
 // ===================================
 //      TEST & CONTROLLER FUNCTIONS
 // ===================================
-
 void LED_State_Control(FOLLOWER_STATES State) {
     switch(State) {
       case INACTIVE:
@@ -70,11 +69,3 @@ void LED_State_Output(FOLLOWER_STATES State) {
   }
   UART0_OutString(led_state_str);
 }
-
-// void GPIOPortF_Handler(void) {
-//   Simple_Btn_Debounce();
-//   if(SW1_Is_Pressed()) {
-//       // ADC1_ACTSS_R ^= ADC1_ACTIVATE_SS2;           // Enable sample sequencer 3
-//       // follower_states = ACTIVE_MODE_1;
-//   }
-// }

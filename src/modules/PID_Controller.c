@@ -9,23 +9,38 @@
 // Team members: David Ca, Jonathan Fuentes
 #include "PID_Controller.h"
 
-real_t PID_Controller_Update(PID_Controller_t* pid, real_t setpoint, real_t measurement) {
-    real_t error = setpoint -measurement;
+// real_t PID_Controller_Update(PID_Controller_t* pid, real_t setpoint, real_t measurement) {
+//     real_t error = setpoint -measurement;
+// 
+//     // Proportional Term:
+//     real_t p = pid -> Kp * error;
+// 
+//     // Integral Term:
+//     pid -> integrator += pid -> Ki * error * pid -> Ts;
+// 
+//     // Derivative on Measurement:
+//     real_t derivative = (measurement - pid -> prev_measurement) / pid -> Ts;
+//     real_t d = -pid -> Kd * derivative;
+// 
+//     pid -> prev_measurement = measurement; // Update previous measurement for next iteration
+// 
+//     real_t u = p + pid -> integrator + d; // Compute raw output
+//     return u;
+// }
 
-    // Proportional Term:
-    real_t p = pid -> Kp * error;
+uint32_t PID_Controller_Update(P_Controller_t* pid, adc_readings_t adc_values, adc_readings_t error) {
+    // Update PID Controller State:
+    pid -> measurement = adc_values.center; // Use center sensor for distance control
+    pid -> error = error.center;            // Error is the difference between setpoint and measurement
 
-    // Integral Term:
-    pid -> integrator += pid -> Ki * error * pid -> Ts;
+    // Proportional Control Output:
+    uint32_t output = (uint32_t)(pid -> Kp * pid -> error);
 
-    // Derivative on Measurement:
-    real_t derivative = (measurement - pid -> prev_measurement) / pid -> Ts;
-    real_t d = -pid -> Kd * derivative;
-
-    pid -> prev_measurement = measurement; // Update previous measurement for next iteration
-
-    real_t u = p + pid -> integrator + d; // Compute raw output
-    return u;
+    // Ensure output is non-negative and within bounds (0 to 10000 for PWM duty cycle):
+    if (output > 10000) {
+        output = 10000;
+    }
+    return output;
 }
 
 bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval) {
