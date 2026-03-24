@@ -30,11 +30,11 @@ Department of Computer Engineering & Computer Science
 
 ## 1.1 Project Objective
 
-Describe the technical objective of the system.
+The objective of this project is to give us an understanding of how to initialize ADC, hardware PWM, UART, and motor control using PWM while also reinforcing our knowledge of embedded system design and software development processes. This project is also a way for us to apply the knowledge that we have from previous projects (GPIO initialization, interrupts, PLL) to maintain our knowledge of those concepts.
 
 ## 1.2 System Overview
 
-Provide a high-level explanation of how the system operates and how users interact with it.
+Our following robot starts in an initial INACTIVE state where the LED is RED. While inactive, the toggle switch for the mode control (PF0) would have no effect on the system. To activate the robot, you would press the onboard switch button (PF4) which would then activate the robot and put it to a default state of object follower mode. In this state the LED output would be BLUE. Before the change in state, the system performs 10 consecutive sensor readings before changing its behavior. In the object follower mode the following car maintains a distance of 20cm to the object, and is able to move forward, backward, and also pivot when the object is moving either left or right. It will also be able to stop if the object stops and stop when the object is out of range. If the object is closer than 10cm in front of the robot, the robot will also transition to an inactive state. Once you press the onboard mode toggle switch (PF0), while the system is in the object follower mode, you would then transition to the wall follower mode, and the LED output would be GREEN. In the wall follower mode the robot would detect a wall on either the left, right or in front of it. It would determine the best possible method to move along the wall, while maintaining a safe distance. This would work in both the left or right directions depending on the flag that is set in software.
 
 ---
 
@@ -85,7 +85,7 @@ Provide a high-level explanation of how the system operates and how users intera
 
 ## 3.1 Design Alternative A
 
-Our plan for solution A is to use 
+Our plan for solution A is to use a clock of 40Mhz using PLL, using SS2 for ADC1, using GPTM Timer trigger as our trigger mode for the ADC, and hardware PWM with the PWMM1 Generator 1 and 0. Our software implementation would be to use an FSM to represent the different states that we could be in for object follower mode, wall follower mode, and for the LEDs and motor control respectively. 
 
 ### Hardware Plan
 Different GPIO pin assignments, different PWM module choices, different ADC choices.
@@ -120,7 +120,7 @@ FSM states: Inactive (RED), Object Follower (BLUE), Wall Follower (GREEN)
     3. Compute control outputs  
     4. Update duty cycles for PD0/PD1 and direction pins (adjust for desired movement)  
 ### Risks & Tradeoffs
-
+The risks for this module is that we are using is that it might be difficult to implement the FSM states for both object and wall follower modes since there are going to be a lot of edge cases that we would have to handle in our code. Deciding what to do with the motor control for these states might be difficult to determine. The tradeoffs is that we would also be losing out on QEI which helps move our motors in a straight direction based on feedback. If we don't implement something like this, it could lead to weird behavior with our motors, and could also lose the ability for the motors to correct themselves and potentially change states early or later than expected.
 
 ---
 
@@ -166,6 +166,7 @@ Our plan for solution B is to demonstrate different hardware architecture and to
     - Update PWM +DIR pins  
 - Encoders may still use interrupts, but our main decision logic is polling-driven.  
 ### Risks & Tradeoffs
+The risk for this system is that polling is a lot slower than using interrupts for the control logic. This can lead to weird or slow behavior with our system. The tradeoff for this system is that we are using the SS3 sequencer which only supports a maximum of 1 sample per reading which is not ideal for our 3 sensor inputs.
 
 ---
 
@@ -192,8 +193,11 @@ We decided to go with a mix of Design Option A & B. The main difference is in th
 ## 4.2 Module Decomposition
 
 #### IRSensor.c / IRSensor.h
+This module implements the logic for the median filter function that will be used on our ADC values to reduce noise
 #### LED_FSM.c / LED_FSM.h
+This module implements the module test functions and logic for the LED_FSM module. This includes writing to the PC terminal when it changes the LED state and also implementing the LED state toggle logic.
 #### Motor_Controller.c / Motor_Controller.h
+
 #### PID_Controller.c / PID_Controller.h
 ## 4.3 Call Graph
 ![Call Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/call_graph.png)
@@ -210,7 +214,7 @@ We decided to go with a mix of Design Option A & B. The main difference is in th
 #### PLL_UART
 The PLL_UART module is responsible for initializing the PLL clock frequency to 40Mhz. This is the frequency that we decided to go with since it's between the range of 16Mhz - 80Mhz that is required from the hardware specifications. 
 #### LED_FSM
-The LED_FSM module is responsible for setting the different onboard LED states that we could be in dependant on the button press from PF0 and PF4 respectively. From the requirements, the robot should start in an inactive state of RED and then when you toggle the activation switch (PF0) it should default to the object follower mode and output BLUE. When the mode toggle switch is pressed (PF4) the robot should go into the Wall Follower mode state and output GREEN,
+The LED_FSM module is responsible for setting the different onboard LED states that we could be in dependant on the button press from PF0 and PF4 respectively. From the requirements, the robot should start in an inactive state of RED and then when you toggle the activation switch (PF0) it should default to the object follower mode and output BLUE. When the mode toggle switch is pressed (PF4) the robot should go into the Wall Follower mode state and output GREEN.
 #### ADC_SHARP_IR
 The ADC_SHARP_IR module is responsible for taking in Sharp IR readings from all 3 of
 #### SPEED_CONTROLLER
@@ -236,7 +240,6 @@ In our module test for DIRECTION_CONTROLLER we decided to simulate all of the di
 In our module test for MODE_CONTROL we decided to test the switching between the different modes using a switch case statement and using the mode toggle switch (PF0). We then decided to also test the logic for both of those modules.
 
 ## 5.3 Module Test Summary Table
-
 | Module               | Test ID  | Test Type                                                               | Evidence Reference        |
 | -------------------- | -------- | ----------------------------------------------------------------------- | ------------------------- |
 | PLL_UART             | TC-M1-01 | Normal Test Case: Initialize PLL to 40Mhz.                              | `/evidence/MOD-TC-001.md` |
@@ -280,7 +283,6 @@ In our module test for MODE_CONTROL we decided to test the switching between the
 	 - **Motor Controller:** Next, we implemented motor controller, which has functions that are used to manipulate the speed and direction of the robot. Also, `typedef enum` and `typedef struct` are declared in the header files to further abstract our design through encapsulation. The purpose is to improve code readability and maximize code prediction when debugging.
 	- **IR Sensor:** This file contains sharp IR sensor reading functions as well as implementation for several filters (FIR, IIR, and moving median). This was our final implementation because it was the most difficult and complex to debug.
 ## 6.2 System-Level Test Matrix
-
 | Requirement                                                                | System Test Method | Evidence                                    | Pass/Fail |
 |----------------------------------------------------------------------------|--------------------|---------------------------------------------|-----------|
 | System should go through different speed states depending on ADC input     | PWM Speed Test     | `/evidence/Step3_ModuleTests/MOD-TC-009.md` | PASS      |
@@ -291,7 +293,6 @@ In our module test for MODE_CONTROL we decided to test the switching between the
 ---
 
 # 7. Claim–Evidence–Reasoning (CER)
-
 | Claim                                                  | Evidence                                                                                                                                                                                                  | Reasoning                                                                                               |
 |--------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | System meets response time requirements                | [UART Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-001.md)                        | The UART print to terminal shows successful initialization of PLL to 40Mhz.                             |
@@ -299,27 +300,20 @@ In our module test for MODE_CONTROL we decided to test the switching between the
 | Able to change the on-board LED based on current state | [LED FSM Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-003.md)                     | This test shows a change in state, based on switch input, that changes the color of the LED.            |
 | Able to change direction based on ADC input            | [Mode Control Test](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step3-module-testing/evidence/Step3_ModuleTests/MOD-TC-011.md)                | We need the robot to change FSM states based on the 3-channel input from the ADC, this test shows this. |
 ### AI Rejected Suggestion
-
 One instance of AI was for ADC debugging and comparison, which was done by David for Step 4, test method and integration of ADC. The issue we encountered as that our ADC1 wasn't working, but when we tried ADC0 from ADC3Sample zip it worked. However, we rejected the AI's proposed solution as we were able to fix the ADC1 ourselves. 
 
 ---
 
 # 8. Demonstration Summary
+The demonstration video shows the different working modes of the following robot. You first start in an inactive state where the LED is RED meaning that the following robot is inactive. To activate the robot you press the PF4 switch, and the system will default to the Object Following state. In this state, the robot should follow a wall with a distance of 20cm, meaning that if the wall is also approaching the robot, the robot will move backward to maintain distance. If the robot is closer than 20cm to the wall, it will emergency stop. The robustness condition that we tested was when one or more of the sharp IR sensors read a constant 0. This test was done via fault injection as we pulled the right sharp IR sensor at a constant value of 0, then simulated INACTIVE Mode to demonstrate what the logic would look like assuming one of the IR sensors became faulty. This being our only test is because we were not able to implement the entire system to test other potential issues, such as dynamic sensor reading errors (i.e: losing the wall during wall follower mode). For the object follower mode, we observed that our robot was able to follow the robot very accurately. It was also very sensitive to the wall moving in either the left or right directions. For the wall follower mode our robot maintained a good distance away from the wall, and was able to correct itself once it veered closed to the wall. This was good behavior from our system. 
 
-- Describe the demo scenario.
-- Describe the robustness condition tested.
-- Summarize observed behavior.
-- Provide link to demonstration video.
-
+- Object Follower Demonstration Video Link:
+- wall Follower Demonstration Video Link: 
 ---
 
 # 9. Conclusion
 
-- Summary of technical achievements  
-- Major challenges and solutions  
-- Key lessons learned  
-
-Through this project we were able to build two different modes for the follower robot which were object and wall-following respectively.
+Through this project we were able to build two different modes for the follower robot which were object and wall-following respectively. In the object follower mode our following robot maintains a distance of 20cm and is also able to turn in the direction the wall is moving. Our wall-following robot follows a wall in both the left and right directions, while also maintaining a 20cm distance from the wall. One of the major challenges that we had encountered was the logic behind the wall-following robot. It took a lot of trial and error to figure out why our robot was not turning how we expected it. For us, it involved a lot of changing of the constants that would affect the turning speed of our robot since it kept crashing into the wall. Eventually we did figure out a number that worked with our robot which was 0.15 and 0.25. We learnt a lot about embedded system design, more specifically, the workflow that comes with it. This Embedded workflow is a transferrable skill that will help us when applying these concepts to industry-level code.
 
 ---
 
