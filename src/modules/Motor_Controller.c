@@ -3,8 +3,7 @@
 // Term: Spring 2026
 // Project number: 2
 // Module description: 
-// A brief summary on modules tested in this module test file,
-// including module list, responsibility and team member assignment
+// Motor_Controller.c implements the motor control logic for the different directions that we want to test for the DIRECTION_CONTROLLER module
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 

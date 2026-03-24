@@ -3,8 +3,8 @@
 // Term: Spring 2026
 // Project number: 2
 // Module description: 
-// A brief summary on modules tested in this module test file,
-// including module list, responsibility and team member assignment
+// This module implements the module test functions and logic for the LED_FSM module. This 
+// includes writing to the PC terminal when it changes the LED state and also implementing the LED state toggle logic.
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 
