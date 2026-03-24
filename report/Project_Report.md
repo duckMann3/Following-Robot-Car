@@ -307,8 +307,8 @@ One instance of AI was for ADC debugging and comparison, which was done by David
 # 8. Demonstration Summary
 The demonstration video shows the different working modes of the following robot. You first start in an inactive state where the LED is RED meaning that the following robot is inactive. To activate the robot you press the PF4 switch, and the system will default to the Object Following state. In this state, the robot should follow a wall with a distance of 20cm, meaning that if the wall is also approaching the robot, the robot will move backward to maintain distance. If the robot is closer than 20cm to the wall, it will emergency stop. The robustness condition that we tested was when one or more of the sharp IR sensors read a constant 0. This test was done via fault injection as we pulled the right sharp IR sensor at a constant value of 0, then simulated INACTIVE Mode to demonstrate what the logic would look like assuming one of the IR sensors became faulty. This being our only test is because we were not able to implement the entire system to test other potential issues, such as dynamic sensor reading errors (i.e: losing the wall during wall follower mode). For the object follower mode, we observed that our robot was able to follow the robot very accurately. It was also very sensitive to the wall moving in either the left or right directions. For the wall follower mode our robot maintained a good distance away from the wall, and was able to correct itself once it veered closed to the wall. This was good behavior from our system. 
 
-- Object Follower Demonstration Video Link:
-- wall Follower Demonstration Video Link: 
+- Object Follower Demonstration Video Link: [Object Follower Mode](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/evidence/Step5_Final_Demo/DEMO_Object_Follower_Mode.md)
+- wall Follower Demonstration Video Link: [Wall Follower Mode](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/evidence/Step5_Final_Demo/DEMO_Wall_Follower_Mode.md)
 ---
 
 # 9. Conclusion
