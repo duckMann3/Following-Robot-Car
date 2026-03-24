@@ -197,14 +197,15 @@ This module implements the logic for the median filter function that will be use
 #### LED_FSM.c / LED_FSM.h
 This module implements the module test functions and logic for the LED_FSM module. This includes writing to the PC terminal when it changes the LED state and also implementing the LED state toggle logic.
 #### Motor_Controller.c / Motor_Controller.h
-
+This module is initializes the pins for the motor control. The logic for the control is handled in our main.c file.
 #### PID_Controller.c / PID_Controller.h
+This module is responsible for implementing the PID control loop logic. We are only using the proportional control output for our system.
 ## 4.3 Call Graph
 ![Call Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/call_graph.png)
 ## 4.4 Data Flow Diagram
 ![Data Flow Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/data_flow_graph.png)
 ## 4.5 Software Flowchart
-![Software FlowChart](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/img/software_flowchart.png)
+
 ---
 
 # 5. Module Implementation & Testing
