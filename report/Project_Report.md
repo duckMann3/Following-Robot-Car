@@ -187,9 +187,7 @@ We decided to go with a mix of Design Option A & B. The main difference is in th
 # 4. System Architecture
 
 ## 4.1 Block Diagram
-
-*(Insert diagram)*
-
+![Block Diagram](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/img/block_diagram.png)
 ## 4.2 Module Decomposition
 
 #### IRSensor.c / IRSensor.h
@@ -262,8 +260,26 @@ In our module test for MODE_CONTROL we decided to test the switching between the
 | MODE_CONTROL         | TC-M6-02 | Normal Test Case: Change state based on initial_state value             | `/evidence/MOD-TC-011.md` |
 | MODE_CONTROL         | TC-M6-03 | Edge Test Case: Default to Stop_Both_Wheels() state                     | `/evidence/MOD-TC-011.md` |
 ## 5.4 Team Assignment
-
-
+| Test Case                                             | Test Type | Responsibility |
+| ----------------------------------------------------- | --------- | -------------- |
+| Initialize PLL to 40Mhz                               | Normal    | Jonathan       |
+| UART prints to serial terminal                        | Normal    | Jonathan       |
+| Change LED based on current state                     | Normal    | David          |
+| Print ADC output to terminal                          | Normal    | Jonathan       |
+| Change state based on switch press                    | Normal    | David          |
+| Take input from 3 ADC sensor channels                 | Normal    | David          |
+| Change the speed of each motor through FSM            | Normal    | Jonathan       |
+| Go through the different FSM states for motor control | Normal    | David          |
+| Go through each speed state                           | Normal    | Jonathan       |
+| Configured improper initialization                    | Edge      | Jonathan       |
+| Show different movement states of the motors          | Normal    | David          |
+| Switch case statement for different mode states       | Normal    | David          |
+| Change state based on initial_state value             | Normal    | David          |
+| Default to STOP_MOTOR LED state                       | Edge      | Jonathan       |
+| No readings on Sharp IR sensor                        | Edge      | David          |
+| FSM doesn't go through each speed                     | Edge      | Jonathan       |
+| FSM doesn't go through each movement                  | Edge      | David          |
+| Default to Stop_Both_Wheels() state                   | Edge      | Jonathan       |
 
 ---
 
@@ -290,7 +306,17 @@ In our module test for MODE_CONTROL we decided to test the switching between the
 | System should take input for 3 channels and change state depending on mode  | Mode Control Test  | `/evidence/Step3_ModuleTests/MOD-TC-011.md` | PASS      |
 | System should change LED color based off of the current state in each mode | LED FSM Test       | `/evidence/Step3_ModuleTests/MOD-TC-003.md` | PASS      |
 ## 6.3 Team Assignment
-
+| Task                       | Integration Type                                | Responsibility |
+| -------------------------- | ----------------------------------------------- | -------------- |
+| Robustness Test            | System - Test for robustness by fault injection | David          |
+| Integrate GPIO             | System - driver                                 | Jonathan       |
+| Integrate Timers           | System - driver                                 | David          |
+| Integrate UART             | System - driver                                 | Jonathan       |
+| Integrate PWM              | System - driver                                 | David          |
+| Integrate ADC              | System - driver                                 | David          |
+| Integrate QEI              | System - driver                                 | David          |
+| Integrate Motor Controller | System - module                                 | Jonathan       |
+| Integrate IR sensor module | System - module                                 | Jonathan       |
 ---
 
 # 7. Claim–Evidence–Reasoning (CER)
