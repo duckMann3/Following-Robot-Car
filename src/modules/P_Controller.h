@@ -23,13 +23,18 @@ typedef enum {
 } ObjectState_t;
 
 typedef enum {
-  // Thresholds for Object Detection (20 cm):
   SET_POINT_THRESHOLD_MIN  =  1615,
   SET_POINT_THRESHOLD_MAX  =  1665,
+
   DETECT_ON_THRESHOLD_MIN  =  1600,
   DETECT_ON_THRESHOLD_MAX  =  2500,
+
+  DETECT_ON_SIDE_MIN      =  3000,
+  DETECT_ON_SIDE_MAX      =  3000,
+
   DETECT_ON_TICK_COUNT     =  10,
-  DETECT_OFF_TICK_COUNT    =  20
+  DETECT_EMERGENCY_TICK_COUNT =  5,
+  DETECT_OFF_TICK_COUNT    =  12
 } Detect_Thresholds_t;
 
 // =======================================================
@@ -55,6 +60,6 @@ void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_val
 
 bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval);
 
-bool ADC_Read_Max(adc_readings_t* readings, Detect_Thresholds_t eval);
+bool ADC_Read_Detect(adc_readings_t* readings);
 
 #endif

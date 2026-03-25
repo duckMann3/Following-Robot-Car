@@ -96,11 +96,6 @@ void System_Init(void) {
   PortD_PWM_Init();
   PortB_Direction_Init();
   PWM_M1_Init();
-
-  QEI0_PortD_Init();
-  QEI1_PortC_Init();
-  QEIM0_Motor_1_Init();
-  QEIM1_Motor_2_Init();
   EnableInterrupts();
 }
 
@@ -183,7 +178,6 @@ void Wall_Follower(void) {
   int32_t error = 0;
   int32_t error_left = 0, error_right = 0;
   real_t Kp = 0.25;
-  // uint32_t setpoint = (WALL_FOLLOW_SIDE_THRESHOLD_MAX + WALL_FOLLOW_SIDE_THRESHOLD_MIN)/2; 
   uint32_t setpoint = 3150; // Target distance from wall (to be tuned)
   uint32_t speed_test = 0;
   Wall_Follower_State_t wall_state = NONE;
@@ -254,42 +248,6 @@ void Wall_Follower(void) {
     right_speed = BASE_SPEED - (0.25*error);
     Start_Both_Wheels();
   }
-  // left_speed = BASE_SPEED + (Kp*error);
-  // right_speed = BASE_SPEED - (Kp*error);
-
-  // ===================================================
-  //          COMMENTED OUT FOR TESTING: Works
-  // ===================================================
-  // if(adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MIN) {
-  //     Start_Both_Wheels();
-  //     direction_change = FORWARD;
-  //     BASE_SPEED_LEFT = 4000;
-  //     BASE_SPEED_RIGHT = 1000;
-  // } else if(adc_values.center < WALL_FOUND_MAX) {
-  //   Start_Both_Wheels();
-  //   direction_change = FORWARD;
-  //   uint32_t curr_left = -1*QEI0_POS_R;
-  //   uint32_t curr_right = QEI1_POS_R;
-
-  //   left_speed = (int32_t)(curr_left - prev_left);
-  //   right_speed = (int32_t)(curr_right - prev_right);
-
-  //   speed_diff = left_speed - right_speed;
-  //   if(speed_diff < 0) {
-  //     BASE_SPEED_LEFT += 2;
-  //   } else if (speed_diff > 0) {
-  //     BASE_SPEED_RIGHT += 1;
-  //   } 
-  //   prev_left = curr_left;
-  //   prev_right = curr_right;
-  // } else {
-  //   Stop_Both_Wheels();  
-  //   BASE_SPEED_LEFT = 4000;
-  //   BASE_SPEED_RIGHT = 4000;
-  //   if(wall_state == LEFT_WALL) direction_change = RIGHT;
-  //   if(wall_state == RIGHT_WALL) direction_change = LEFT;
-  //   Start_Both_Wheels();
-  // }
 
   switch(direction_change) {
     case FORWARD:
