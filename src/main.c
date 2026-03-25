@@ -28,12 +28,11 @@
 #include "drivers/uart.h"
 #include "drivers/pwm.h"
 #include "drivers/adc.h"
-#include "drivers/qei.h"
 
 #include "modules/LED_FSM.h"
 #include "modules/IR_Sensor.h"
 #include "modules/Motor_Controller.h"
-#include "modules/PID_Controller.h"
+#include "modules/P_Controller.h"
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
@@ -50,7 +49,6 @@ FOLLOWER_STATES State = INACTIVE;
 adc_readings_t adc_values;
 
 volatile int32_t left_speed = 0, right_speed = 0, speed_diff = 0;
-uint32_t prev_left = 0, prev_right = 0;
 
 void System_Init(void);
 int main(void){	
@@ -115,10 +113,9 @@ void Object_Follower(void) {
   static ObjectState_t object_state = OBJECT_OUT_OF_RANGE; // Keep track of Object within Range
   static direction_t direction_change = IDLE;
   static uint32_t ticks = 0;                               // Keep track of passage of time
-
   MotorController_t motor_controller;
   uint8_t object_output[100];                              // For debugging
-  real_t Kp = 5; // Proportional gain for simple P controller (to be tuned)
+  real_t Kp = 2.75; // Proportional gain for simple P controller (to be tuned)
   // Measurement & Control Variables:
   uint32_t speed_test = 0;
   int32_t error = 0, error_left = 0, error_right = 0;
@@ -130,9 +127,9 @@ void Object_Follower(void) {
       Start_Both_Wheels();
       error = setpoint - adc_values.center;
       if (error < 0) { // If error < 0, objecct is too close: Move Backward
-        int32_t error_norm = error * -1;
+        error = error*ERR_NORM;
         direction_change = BACKWARD;
-        speed_test = Kp*0.25*-1;
+        speed_test = (Kp/2)*error; // Reduce speed when too close for smoother control
 
       } else {         // If error > 0, object is too far: Move Forward
         direction_change = FORWARD; 
@@ -140,15 +137,15 @@ void Object_Follower(void) {
         if(adc_values.left > adc_values.right && adc_values.left > DETECT_ON_THRESHOLD_MIN) {
           direction_change = LEFT;
           error_left = setpoint - adc_values.left;
-          error_left = error_left * -1;
-          speed_test = Kp*error_left*0.55;
+          error_left = error_left*ERR_NORM;
+          speed_test = Kp*error_left;
         }
         
         if(adc_values.right > adc_values.left && adc_values.right > DETECT_ON_THRESHOLD_MIN) {
           direction_change = RIGHT;
           error_right = setpoint - adc_values.right;
-          error_right = error_right * -1;
-          speed_test = Kp*error_right*0.55;
+          error_right = error_right*ERR_NORM;
+          speed_test = Kp*error_right;
         } 
       }
       motor_controller = (MotorController_t){direction_change, {speed_test, speed_test}};
@@ -173,30 +170,31 @@ void Wall_Follower(void) {
   static uint8_t wall_detected = 0;
   static Wall_Follower_State_t wall_state = NONE;
   static uint16_t turn_ticks = 0;
-  uint32_t BASE_SPEED = 2000;
   direction_t direction_change = IDLE;
   int32_t error = 0;
   int32_t error_left = 0, error_right = 0;
   real_t Kp = 0.25;
-  uint32_t setpoint = 3150; // Target distance from wall (to be tuned)
+  uint32_t setpoint = 3050; // Target distance from wall (to be tuned)
   uint32_t speed_test = 0;
-  Wall_Follower_State_t wall_state = NONE;
   uint8_t fallower_output[100];                              // For debugging
   char* str;
-  /* NOTE:
-   * Edge Case 1: Look out for the case where the robot "loses the wall"
-   *  This can happen if the robot looks at the wall (left sensor goes INTO corner)
-   *  BUT, if CENTER is > EMERGENCY_STOP, TURN!!!
-   */ 
 
   // Set Flag ONCE:
-  if((adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MIN && adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
-    wall_state = LEFT_WALL;
-    if(!set_flag) set_flag = 1;
+  if((adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MIN 
+      && adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
+    if(!set_flag) { 
+      wall_state = LEFT_WALL;
+      wall_detected = 1;
+      set_flag = 1;
+    }
     wall_detected = 1;
-  } else if((adc_values.right > WALL_FOLLOW_SIDE_THRESHOLD_MIN && adc_values.right < WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
-    wall_state = RIGHT_WALL;
-    if(!set_flag) set_flag = 1;
+  } else if((adc_values.right > WALL_FOLLOW_SIDE_THRESHOLD_MIN 
+      && adc_values.right < WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
+    if(!set_flag) { 
+      wall_state = RIGHT_WALL;
+      wall_detected = 1;
+      set_flag = 1;
+    }
     wall_detected = 1;
   } else if (!set_flag) {
     wall_state = NONE;
@@ -206,13 +204,7 @@ void Wall_Follower(void) {
     wall_detected = 0; 
   }
 
-  // ===================================================
-  //         WALL FOLLOWER LOGIC: TESTING 
-  // ===================================================
   if(adc_values.center < WALL_FOUND_MAX && !wall_detected) {
-    /* IF Nothing in Front && Wall Detected:
-     * This SHOULD account for the case where the robot SHOULD turn away from the wall.
-     */
     if(wall_state == LEFT_WALL) {
       if(turn_ticks != 2) {
         direction_change = FORWARD;
@@ -221,31 +213,47 @@ void Wall_Follower(void) {
         direction_change = LEFT;
 				error = setpoint - adc_values.left; 
         turn_ticks = 0;
+        left_speed = BASE_SPEED + (0.15*error);
+        right_speed = BASE_SPEED - (0.25*error);
       }
     } else if(wall_state == RIGHT_WALL) {
-      error = setpoint - adc_values.right; 
-      direction_change = RIGHT;
-      turn_ticks = 0;
+      if(turn_ticks != 2) {
+        direction_change = FORWARD;
+        turn_ticks++;
+      } else {
+        direction_change = LEFT;
+				error = setpoint - adc_values.right; 
+        turn_ticks = 0;
+        left_speed = BASE_SPEED + (0.25*error);
+        right_speed = BASE_SPEED - (0.15*error);
+      }
     }
-    left_speed = BASE_SPEED + (0.15*error);
-    right_speed = BASE_SPEED - (0.25*error);
   } else if(adc_values.center < WALL_FOUND_MAX && wall_detected) {
-    /* IF Nothing in Front && Wall NOT Detected:
-     * This SHOULD account for the case where the robot SHOULD make a turn.
-     */
-    error = setpoint - adc_values.left; 
     direction_change = FORWARD;
-//    left_speed = 3000;
-//		right_speed = 3000;
+    if(wall_state == LEFT_WALL) { 
+      error = setpoint - adc_values.left; 
+    }
+    if(wall_state == RIGHT_WALL) { 
+      error = setpoint - adc_values.right; 
+    }
 		left_speed = BASE_SPEED + (Kp*error);
     right_speed = BASE_SPEED - (Kp*error);
     Start_Both_Wheels();
-  } else {
-    error = 800 - adc_values.center; 
-    if(wall_state == LEFT_WALL) direction_change = RIGHT;
-    if(wall_state == RIGHT_WALL) direction_change = LEFT;
-    left_speed = BASE_SPEED + (0.25*error);
-    right_speed = BASE_SPEED - (0.25*error);
+  } else if (adc_values.center > WALL_FOUND_MAX) {
+    // error = 800 - adc_values.center; 
+    if(wall_state == LEFT_WALL) { 
+      direction_change = RIGHT;
+      // left_speed = BASE_SPEED + (0.25*error);
+      // right_speed = BASE_SPEED - (0.25*error);
+      left_speed = 4000;
+      right_speed = 3000;
+    } 
+
+    if(wall_state == RIGHT_WALL) { 
+      direction_change = LEFT;
+      left_speed = 3000;
+      right_speed = 4000;
+    }
     Start_Both_Wheels();
   }
 
@@ -267,7 +275,6 @@ void Wall_Follower(void) {
       break;
   }
 
-  // wall_found = (wall_detected) ? 'Wall on Left' : 'Wall on Right';
   motor_controller = (MotorController_t){direction_change, {left_speed, right_speed}};
   Run_State_Machine(&motor_controller);
   sprintf((char*)fallower_output, "Center %d, Left %d, error: %d, Left Speed: %d, Right Speed: %d, Wall Detected: %d, direction: %s, turn ticks: %d\n\r", adc_values.center, adc_values.left, error, left_speed, right_speed, wall_detected, str, turn_ticks); 

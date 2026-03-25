@@ -43,7 +43,6 @@ typedef enum {
 */ 
 typedef enum {
     STOP     = 0,
-    BASE_SPEED = 100,
     SPEED_60 = 6000,
     SPEED_80 = 8000,
     SPEED_98 = 9800

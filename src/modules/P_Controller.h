@@ -23,6 +23,7 @@ typedef enum {
 } ObjectState_t;
 
 typedef enum {
+  EMERGYENCY_STOP_10CM_MAX = 4000,
   SET_POINT_THRESHOLD_MIN  =  1615,
   SET_POINT_THRESHOLD_MAX  =  1665,
 
@@ -34,7 +35,10 @@ typedef enum {
 
   DETECT_ON_TICK_COUNT     =  10,
   DETECT_EMERGENCY_TICK_COUNT =  5,
-  DETECT_OFF_TICK_COUNT    =  12
+  DETECT_OFF_TICK_COUNT    =  12,
+
+  ERR_NORM = -1
+
 } Detect_Thresholds_t;
 
 // =======================================================
@@ -48,12 +52,13 @@ typedef enum {
 } Wall_Follower_State_t;
 
 enum {
-  // Object Lost Thresholding:
-  EMERGYENCY_STOP_10CM_MAX       = 4000,
+  EMERGYENCY_STOP       = 4000,
   WALL_FOUND_MAX                 = 2200,
   // Wall Follower Thresholds:
   WALL_FOLLOW_SIDE_THRESHOLD_MIN = 2300,
-  WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040
+  WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040,
+
+  BASE_SPEED = 4000
 };
 
 void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks);

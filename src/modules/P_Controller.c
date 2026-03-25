@@ -7,7 +7,7 @@
 // including module list, responsibility and team member assignment
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
-#include "PID_Controller.h"
+#include "P_Controller.h"
 
 bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval) {
     return (readings -> center > eval ||
