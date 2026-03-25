@@ -62,7 +62,7 @@ int main(void){
         Stop_Both_Wheels();
         break;
       case ACTIVE_MODE_1:
-        // Object_Follower();
+        Object_Follower();
         break;
       case ACTIVE_MODE_2:
         Wall_Follower();
@@ -174,8 +174,7 @@ void Wall_Follower(void) {
   int32_t error = 0;
   int32_t error_left = 0, error_right = 0;
   real_t Kp = 0.25;
-  uint32_t setpoint = 3000; // Target distance from wall (to be tuned)
-  uint32_t speed_test = 0;
+  uint32_t setpoint = 2500;// 3150; // Target distance from wall (to be tuned)
   uint8_t fallower_output[100];                              // For debugging
   char* str;
 
@@ -232,12 +231,15 @@ void Wall_Follower(void) {
     direction_change = FORWARD;
     if(wall_state == LEFT_WALL) { 
       error = setpoint - adc_values.left; 
+        left_speed = BASE_SPEED + (Kp*error);
+        right_speed = BASE_SPEED - (Kp*error);
     }
     if(wall_state == RIGHT_WALL) { 
       error = setpoint - adc_values.right; 
+      left_speed = BASE_SPEED - (Kp*error);
+      right_speed = BASE_SPEED + (Kp*error);
     }
-		left_speed = BASE_SPEED + (Kp*error);
-    right_speed = BASE_SPEED - (Kp*error);
+
     Start_Both_Wheels();
   } else if (adc_values.center > WALL_FOUND_MAX) {
     // error = 800 - adc_values.center; 
@@ -251,8 +253,8 @@ void Wall_Follower(void) {
 
     if(wall_state == RIGHT_WALL) { 
       direction_change = LEFT;
-      left_speed = 2000;
-      right_speed = 4000;
+      left_speed = 4000;
+      right_speed = 2000;
     }
     Start_Both_Wheels();
   }

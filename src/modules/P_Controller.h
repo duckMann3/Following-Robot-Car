@@ -53,7 +53,7 @@ typedef enum {
 
 enum {
   EMERGYENCY_STOP       = 4000,
-  WALL_FOUND_MAX                 = 2700, // 2750,
+  WALL_FOUND_MAX                 = 2100, // 2750,
   // Wall Follower Thresholds:
   WALL_FOLLOW_SIDE_THRESHOLD_MIN = 1500,
   WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040,
