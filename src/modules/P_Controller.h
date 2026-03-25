@@ -53,12 +53,12 @@ typedef enum {
 
 enum {
   EMERGYENCY_STOP       = 4000,
-  WALL_FOUND_MAX                 = 2200,
+  WALL_FOUND_MAX                 = 2700, // 2750,
   // Wall Follower Thresholds:
-  WALL_FOLLOW_SIDE_THRESHOLD_MIN = 2300,
+  WALL_FOLLOW_SIDE_THRESHOLD_MIN = 1500,
   WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040,
 
-  BASE_SPEED = 4000
+  BASE_SPEED = 5000
 };
 
 void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks);
