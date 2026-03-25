@@ -17,30 +17,6 @@
 
 typedef double real_t;
 
-<<<<<<< HEAD:src/modules/P_Controller.h
-=======
-// typedef struct {
-//   real_t Kp, Ki, Kd;
-//   real_t Ts;
-//   real_t integrator;
-//   real_t prev_measurement;
-// 
-//   real_t out_min, out_max;
-//   real_t int_min, int_max;
-// } PID_Controller_t;
-
-typedef struct {
-  real_t Kp;
-  direction_t direction;
-  uint32_t setpoint;
-  uint32_t measurement;
-  int32_t error;
-} P_Controller_t;
-
-// =======================================================
-//    OBJECT FOLLOWER: KEEP TRACK OF OBJECT IN RANGE
-// =======================================================
->>>>>>> parent of 189ccb8 (Changes to code for demo):src/modules/PID_Controller.h
 typedef enum {
   OBJECT_IN_RANGE,
   OBJECT_OUT_OF_RANGE
@@ -74,10 +50,6 @@ enum {
   WALL_FOLLOW_SIDE_THRESHOLD_MIN = 2300,
   WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040
 };
-
-// real_t PID_Controller_Update(PID_Controller_t* pid, real_t setpoint, real_t measurement);
-
-uint32_t PID_Controller_Update(P_Controller_t* pid, adc_readings_t adc_values, adc_readings_t error);
 
 void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks);
 
