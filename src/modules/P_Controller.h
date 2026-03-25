@@ -17,17 +17,6 @@
 
 typedef double real_t;
 
-typedef struct {
-  real_t Kp;
-  direction_t direction;
-  uint32_t setpoint;
-  uint32_t measurement;
-  int32_t error;
-} P_Controller_t;
-
-// =======================================================
-//    OBJECT FOLLOWER: KEEP TRACK OF OBJECT IN RANGE
-// =======================================================
 typedef enum {
   OBJECT_IN_RANGE,
   OBJECT_OUT_OF_RANGE

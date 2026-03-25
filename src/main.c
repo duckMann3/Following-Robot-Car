@@ -111,7 +111,7 @@ void GPIOPortF_Handler(void) {
 // ===============================================
 void ADC1Seq2_Handler(void){
   ADC1_ISC_R = ADC_ISC_IN2;   // Acknowledge interrupt
-  ReadADCMedianFilter(&adc_values);
+  ReadADCMedianFilter_Test(&adc_values);
 }
 // ===============================
 //     MODE 1 OBJECT FOLLOWER 
@@ -150,6 +150,7 @@ void Object_Follower(void) {
       Start_Both_Wheels();
       error = SET_POINT_MODE_1 - adc_values.center;
       if (error < 0) { // If error < 0, objecct is too close: Move Backward
+        int32_t error_norm = error * -1;
         direction_change = BACKWARD;
         MOTOR_SPEED = (Kp/2)*error*NORM_ERR;
       } else {         // If error > 0, object is too far: Move Forward
@@ -222,6 +223,7 @@ void Wall_Follower(void) {
   real_t Kp = 0.05;
   uint32_t setpoint = 3050; // Target distance from wall (to be tuned)
   uint32_t speed_test = 0;
+  Wall_Follower_State_t wall_state = NONE;
   uint8_t fallower_output[100];                              // For debugging
   char* str;
 
