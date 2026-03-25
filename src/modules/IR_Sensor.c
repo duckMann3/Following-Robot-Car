@@ -3,8 +3,7 @@
 // Term: Spring 2026
 // Project number: 2
 // Module description: 
-// A brief summary on modules tested in this module test file,
-// including module list, responsibility and team member assignment
+// This module implements the logic for the median filter function that will be used on our ADC values to reduce noise
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
 #include "IR_Sensor.h"
