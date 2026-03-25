@@ -26,8 +26,8 @@
 typedef enum {
     FORWARD  = 0x0F, // 1111
     BACKWARD = 0x0A, // 1010
-    LEFT     = 0x0E, // 1110
-    RIGHT    = 0x0B, // 1011
+    LEFT     = 0x0E, // 1011
+    RIGHT    = 0x0B, // 1110
     IDLE     = 0x00
 } direction_t;
 

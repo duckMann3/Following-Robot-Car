@@ -416,14 +416,14 @@
               <FilePath>.\modules\Motor_Controller.h</FilePath>
             </File>
             <File>
-              <FileName>P_Controller.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\modules\P_Controller.h</FilePath>
+              <FileName>PID_Controller.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\modules\PID_Controller.c</FilePath>
             </File>
             <File>
-              <FileName>P_Controller.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\modules\P_Controller.c</FilePath>
+              <FileName>PID_Controller.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\modules\PID_Controller.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -489,6 +489,16 @@
               <FileName>adc.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\drivers\adc.h</FilePath>
+            </File>
+            <File>
+              <FileName>qei.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\drivers\qei.c</FilePath>
+            </File>
+            <File>
+              <FileName>qei.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\drivers\qei.h</FilePath>
             </File>
           </Files>
         </Group>
