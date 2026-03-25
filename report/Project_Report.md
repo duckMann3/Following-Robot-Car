@@ -142,7 +142,7 @@ Our plan for solution B is to demonstrate different hardware architecture and to
         - Loop Iteration 3: SS3 samples AIN2  
     - ***Sampling Rate:*** 125 ksps  
 - ***PWM:***  
-    - ***PWM Block:*** Module 1, Generator 1  
+    - ***PWM Block:*** Module 0, Generator 2 and 3  
     - **M0PWM2:** PB4  
     - **M0PWM3:** PB5  
     - ***Frequency:*** 10-20 kHz (pick a range during testing)  
@@ -171,11 +171,16 @@ The risk for this system is that polling is a lot slower than using interrupts f
 ---
 
 ## 3.3 Design Comparison Table
-
-| Criteria | Design A | Design B |
-|----------|----------|----------|
-|          |          |          |
-
+| Criteria                                                                                                                     | Design A                 | Design B                 |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
+| System Clock: PLL is required to set system clock to be greater than 16 MHz and less than 80MHz using external clock source. | PLL set to 40Mhz         | PLL set to 40Mhz         |
+| ADC: ADC0 sample sequencers 2 & 3 are not allowed                                                                            | ADC1 SS2                 | ADC1 SS3                 |
+| Sampling Rate                                                                                                                | 125 ksps                 | 125 ksps                 |
+| ADC Trigger Mode                                                                                                             | GPTM Timer Triggered     | Software Triggered       |
+| PWM: PWM module 0 generator 0 is not allowed                                                                                 | Module 1 Generator 1 & 2 | Module 0 Generator 2 & 3 |
+| PWM Frequency                                                                                                                | 20 kHz                   | 20 kHz                   |
+| DIR pin assignments                                                                                                          | PC0, PC1                 | PA6, PA7                 |
+| Software Implementation                                                                                                      | FSM states               | Polling                  |
 ---
 
 ## 3.4 Final Design Selection & Justification
@@ -203,7 +208,7 @@ This module is responsible for implementing the PID control loop logic. We are o
 ## 4.4 Data Flow Diagram
 ![Data Flow Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/data_flow_graph.png)
 ## 4.5 Software Flowchart
-
+![Software Flowchart](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/img/software_flowchart.png)
 ---
 
 # 5. Module Implementation & Testing
