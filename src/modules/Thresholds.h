@@ -1,4 +1,4 @@
-// PID_Controller.h
+// Thresholds.h
 // Course number: CECS 347
 // Term: Spring 2026
 // Project number: 2
@@ -7,15 +7,14 @@
 // including module list, responsibility and team member assignment
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
-#ifndef PID_CONTROLLER_H
-#define PID_CONTROLLER_H
+#ifndef THRESHOLDS_H
+#define THRESHOLDS_H
+
 #include <stdint.h>
 #include <stdbool.h>
 #include "../drivers/adc.h"
 #include "LED_FSM.h"
 #include "Motor_Controller.h"
-
-typedef double real_t;
 
 typedef enum {
   OBJECT_IN_RANGE,
@@ -40,16 +39,6 @@ typedef enum {
   ERR_NORM = -1
 } Detect_Thresholds_t;
 
-// =======================================================
-//      WALL FOLLOWER: KEEP TRACK OF WALL IN RANGE
-// =======================================================
-// Left/Right Wall Flag:
-typedef enum {
-  LEFT_WALL,
-  RIGHT_WALL,
-  NONE
-} Wall_Follower_State_t;
-
 enum {
   EMERGYENCY_STOP = 4000,
   WALL_FOUND_MAX = 2100,
@@ -66,4 +55,4 @@ bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval);
 
 bool ADC_Read_Detect(adc_readings_t* readings);
 
-#endif
+#endif // WALL_FOLLOWER_THRESHOLDS_H

@@ -1,4 +1,4 @@
-// P_Controller.h
+// Thresholds.h
 // Course number: CECS 347
 // Term: Spring 2026
 // Project number: 2
@@ -7,12 +7,15 @@
 // including module list, responsibility and team member assignment
 // Team #: Group 11
 // Team members: David Ca, Jonathan Fuentes
-#include "P_Controller.h"
-
+#include "Thresholds.h"
 bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval) {
     return (readings -> center > eval ||
             readings -> right  > eval ||
             readings -> left   > eval);
+}
+
+bool ADC_Within_Threshold(uint32_t value, Detect_Thresholds_t min, Detect_Thresholds_t max) {
+    return value > min && value < max;
 }
 
 bool ADC_Read_Detect(adc_readings_t* readings) {

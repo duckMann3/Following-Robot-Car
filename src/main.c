@@ -32,7 +32,9 @@
 #include "modules/LED_FSM.h"
 #include "modules/IR_Sensor.h"
 #include "modules/Motor_Controller.h"
-#include "modules/P_Controller.h"
+#include "modules/Thresholds.h"
+#include "modules/Wall_Follower_FSM.h"
+#include "modules/PD_Controller.h"
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
@@ -179,16 +181,15 @@ void Wall_Follower(void) {
   char* str;
 
   // Set Flag ONCE:
-  if((adc_values.left > WALL_FOLLOW_SIDE_THRESHOLD_MIN 
-      && adc_values.left < WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
+
+  if(ADC_Within_Threshold(adc_values.left, WALL_FOLLOW_SIDE_THRESHOLD_MIN, WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
     if(!set_flag) { 
       wall_state = LEFT_WALL;
       wall_detected = 1;
       set_flag = 1;
     }
     wall_detected = 1;
-  } else if((adc_values.right > WALL_FOLLOW_SIDE_THRESHOLD_MIN 
-      && adc_values.right < WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
+  } else if(ADC_Within_Threshold(adc_values.right, WALL_FOLLOW_SIDE_THRESHOLD_MIN, WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
     if(!set_flag) { 
       wall_state = RIGHT_WALL;
       wall_detected = 1;
