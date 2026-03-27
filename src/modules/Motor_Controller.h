@@ -31,16 +31,6 @@ typedef enum {
     IDLE     = 0x00
 } direction_t;
 
-// Speed Values for PWM Duty Cylce:
-/*
-typedef enum {
-    STOP     = 0,
-    SPEED_35 = 3500,
-    SPEED_60 = 6000,
-    SPEED_80 = 8000,
-    SPEED_98 = 9800
-} speed_t;
-*/ 
 typedef enum {
     STOP     = 0,
     SPEED_60 = 6000,

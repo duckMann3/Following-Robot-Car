@@ -116,6 +116,7 @@ void Object_Follower(void) {
   MotorController_t motor_controller;
   uint8_t object_output[100];                              // For debugging
   real_t Kp = 2.75; // Proportional gain for simple P controller (to be tuned)
+
   // Measurement & Control Variables:
   uint32_t speed_test = 0;
   int32_t error = 0, error_left = 0, error_right = 0;
@@ -162,7 +163,6 @@ void Object_Follower(void) {
   UART0_OutString(object_output);
   Variable_Delay(2);
 }
-
 
 void Wall_Follower(void) {
   MotorController_t motor_controller;
@@ -245,12 +245,9 @@ void Wall_Follower(void) {
     // error = 800 - adc_values.center; 
     if(wall_state == LEFT_WALL) { 
       direction_change = RIGHT;
-      // left_speed = BASE_SPEED + (0.25*error);
-      // right_speed = BASE_SPEED - (0.25*error);
       left_speed = 2000;
       right_speed = 4000;
     } 
-
     if(wall_state == RIGHT_WALL) { 
       direction_change = LEFT;
       left_speed = 4000;
@@ -280,7 +277,6 @@ void Wall_Follower(void) {
   motor_controller = (MotorController_t){direction_change, {left_speed, right_speed}};
   Run_State_Machine(&motor_controller);
   sprintf((char*)fallower_output, "Center %d, Left %d, error: %d, Left Speed: %d, Right Speed: %d, Wall Detected: %d, direction: %s, turn ticks: %d\n\r", adc_values.center, adc_values.left, error, left_speed, right_speed, wall_detected, str, turn_ticks); 
-  
   UART0_OutString(fallower_output);
   Variable_Delay(2);
 }
