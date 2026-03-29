@@ -15,9 +15,19 @@
 typedef double real_t;
 
 typedef struct {
+  uint32_t setpoint;
+  int32_t error;
   real_t Kp;
   real_t Kd;
   real_t previous_error;
 } pd_controller_t;
+
+typedef struct {
+ uint32_t setpoint;
+  int32_t error;
+  real_t Kp;
+} p_controller_t;
+
+uint32_t update_pd_controller(pd_controller_t* controller, uint32_t measurement);
 
 #endif

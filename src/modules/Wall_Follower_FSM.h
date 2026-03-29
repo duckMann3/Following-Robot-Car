@@ -11,19 +11,16 @@
 #define WALL_FOLLOWER_FSM_H
 
 #include <stdint.h>
+#include "Motor_Controller.h"
 
-typedef enum {
-  LEFT_WALL,
-  RIGHT_WALL,
-  NONE
-} follower_flag_t;
+typedef enum { LEFT_WALL, RIGHT_WALL, NONE } follower_flag_t;
+typedef enum { NO_WALL_FOUND, WALL_FOUND, TURN, U_TURN } follower_states_t;
 
-typedef enum {
-  IDLE_SET_FLAG,
-  WALL_FOLLOW,
-  TURN,
-  U_TURN
-} follower_states_t;
+typedef struct {
+  // MotorController_t state = {IDLE, {STOP, STOP}};
+  follower_flag_t wall_state;
+  follower_states_t fsm_state;
+} Wall_Follower_t;
 
 void update_fsm(int event);
 

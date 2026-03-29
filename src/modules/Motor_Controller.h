@@ -31,17 +31,10 @@ typedef enum {
     IDLE     = 0x00
 } direction_t;
 
-typedef enum {
-    STOP     = 0,
-    SPEED_60 = 6000,
-    SPEED_80 = 8000,
-    SPEED_98 = 9800
-} speed_t;
-
 // State Machine Structure:
 typedef struct {
     direction_t state;  // Direction state of the motor
-    speed_t speed[2];   // Duty cycle for PWM1: left & right wheels
+    uint32_t speed[2];   // Duty cycle for PWM1: left & right wheels
 } MotorController_t;
 
 #define DIRECTION               (*((volatile uint32_t *)0x4000503C))

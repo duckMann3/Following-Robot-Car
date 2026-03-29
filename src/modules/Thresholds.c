@@ -23,18 +23,3 @@ bool ADC_Read_Detect(adc_readings_t* readings) {
            (readings -> right  > DETECT_ON_SIDE_MIN && readings -> right  < DETECT_ON_SIDE_MAX) ||
            (readings -> left   > DETECT_ON_SIDE_MIN && readings -> left   < DETECT_ON_SIDE_MAX);
 }
-
-void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks) {
-    if(ADC_Read_Detect(&adc_values)  && *ticks > DETECT_ON_TICK_COUNT) {
-        *object_state = OBJECT_IN_RANGE;
-        *ticks = 0;
-    } else if(ADC_Read_Min(&adc_values, EMERGYENCY_STOP_10CM_MAX) && *ticks > DETECT_EMERGENCY_TICK_COUNT) {
-        *object_state = OBJECT_OUT_OF_RANGE;
-        *follower_state = INACTIVE;
-        *ticks = 0;
-    } else if (*ticks > DETECT_OFF_TICK_COUNT) {
-        *object_state = OBJECT_OUT_OF_RANGE;
-        *ticks = 0;
-    }  
-    (*ticks)++;
-}
