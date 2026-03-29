@@ -33,7 +33,6 @@
 #include "modules/IR_Sensor.h"
 #include "modules/Motor_Controller.h"
 
-#include "modules/Thresholds.h"
 #include "modules/Object_Follower_FSM.h"
 #include "modules/Wall_Follower_FSM.h"
 #include "modules/PD_Controller.h"

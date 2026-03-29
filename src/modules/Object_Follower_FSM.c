@@ -59,25 +59,25 @@ void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, Mo
             motor -> state = LEFT;
             p -> error = p -> setpoint - adc_values.left;
             if(p -> error > 0) {
-                motor -> state = FORWARD;
+                motor -> state = RIGHT;
             } else {
                 p -> error = p -> error * ERR_NORM;
                 motor -> state = BACKWARD;
-                motor -> speed[0] = p -> Kp*(p -> error);
-                motor -> speed[1] = p -> Kp*(p -> error);
             } 
+            motor -> speed[0] = ((p -> Kp)/3)*(p -> error);
+            motor -> speed[1] = ((p -> Kp)/3)*(p -> error);
             break;
         case FORWARD_BACK_PIVOT_RIGHT:
             motor -> state = RIGHT;
             p -> error = p -> setpoint - adc_values.right;
             if(p -> error > 0) {
-                motor -> state = FORWARD;
+                motor -> state = LEFT;
             } else {
                 p -> error = p -> error * ERR_NORM;
                 motor -> state = BACKWARD;
-                motor -> speed[0] = p -> Kp*(p -> error);
-                motor -> speed[1] = p -> Kp*(p -> error);
             } 
+            motor -> speed[0] = ((p -> Kp)/3)*(p -> error);
+            motor -> speed[1] = ((p -> Kp)/3)*(p -> error);
             break;
         case EMERGENCY_STOP:
             *State = INACTIVE;

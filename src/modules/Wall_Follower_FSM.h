@@ -13,6 +13,23 @@
 #include <stdint.h>
 #include "Motor_Controller.h"
 
+
+enum {
+  EMERGYENCY_STOP = 4000,
+  WALL_FOUND_MAX = 2100,
+  // Wall Follower Thresholds:
+  WALL_FOLLOW_SIDE_THRESHOLD_MIN = 1500,
+  WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040,
+
+  BASE_SPEED = 5000
+};
+
+void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks);
+
+bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval);
+
+bool ADC_Read_Detect(adc_readings_t* readings);
+
 typedef enum { LEFT_WALL, RIGHT_WALL, NONE } follower_flag_t;
 typedef enum { NO_WALL_FOUND, WALL_FOUND, TURN, U_TURN } follower_states_t;
 
