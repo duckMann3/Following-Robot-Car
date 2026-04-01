@@ -41,7 +41,7 @@
 //       UART DEBUGGING FLAGS
 // ===================================
 // #define OBJECT_FOLLOWER_DEBUG
-// #define WALL_FOLLOWER_DEBUG
+#define WALL_FOLLOWER_DEBUG
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
@@ -57,8 +57,6 @@ void Wall_Follower(void);
 FOLLOWER_STATES State = INACTIVE;
 adc_readings_t adc_values;
 
-volatile int32_t left_speed = 0, right_speed = 0, speed_diff = 0;
-
 void System_Init(void);
 int main(void){	
   System_Init();
@@ -71,7 +69,7 @@ int main(void){
         Stop_Both_Wheels();
         break;
       case ACTIVE_MODE_1:
-        Object_Follower();
+        // Object_Follower();
         break;
       case ACTIVE_MODE_2:
         Wall_Follower();
@@ -120,11 +118,10 @@ void ADC1Seq2_Handler(void){
 void Object_Follower(void) {
   // Helper Variables:
   static p_controller_t p = {.setpoint = 2300, .error = 0, .Kp = 5};
-  MotorController_t motor_controller = {.state = IDLE, .speed = {0, 0}};
+  static MotorController_t motor_controller = {.state = IDLE, .speed = {0, 0}};
 
-  Obj_Follower_State_t events = ADC_Read_Events(adc_values);
-  Object_Follower_FSM(&State, events, &motor_controller, &p, adc_values);
-  Start_Both_Wheels();
+  Obj_Follower_State_t event = Obj_Follower_Read_Events(adc_values);
+  Object_Follower_FSM(&State, event, &motor_controller, &p, adc_values);
   Run_State_Machine(&motor_controller);
 
   #if defined(OBJECT_FOLLOWER_DEBUG)
@@ -162,40 +159,58 @@ void Object_Follower(void) {
   #endif
 }
 
-
 void Wall_Follower(void) {
-  Wall_Follower_t wall_follower = {
-    .wall_state = NONE, 
-  }; 
-  pd_controller_t pd = {
-    .setpoint = 2500, 
-    .error = 0, 
-    .Kp = 0.25, 
-    .Kd = 0.05
-  };
-  static uint8_t wall_detected = 0;
-  static uint16_t turn_ticks = 0;
-  real_t Kp = 0.25;
-  uint32_t setpoint = 2500;// 3150; // Target distance from wall (to be tuned)
+  static pd_controller_t pd = {.setpoint = 2200, .error = 0, .Kp = 0.25, .Kd = 0.05, .prev_error = 0};
+  static MotorController_t motor_controller = {.state = IDLE, .speed = {0, 0}};
+  static Wall_Flag_t flag = NOT_SET;
 
-  if(ADC_Within_Threshold(adc_values.left, WALL_FOLLOW_SIDE_THRESHOLD_MIN, WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
-    if(wall_follower.wall_state == NONE) { 
-      wall_follower.wall_state = LEFT_WALL;
-      wall_follower.fsm_state = WALL_FOUND;
-    }
-    wall_follower.fsm_state = WALL_FOUND;
-  } else if(ADC_Within_Threshold(adc_values.right, WALL_FOLLOW_SIDE_THRESHOLD_MIN, WALL_FOLLOW_SIDE_THRESHOLD_MAX)) {
-    if(wall_follower.wall_state == NONE) { 
-      wall_follower.wall_state = RIGHT_WALL;
-      wall_follower.fsm_state = WALL_FOUND;
-    }
-    wall_follower.fsm_state = WALL_FOUND;
-  } else if (wall_follower.wall_state != NONE) {
-    Stop_Both_Wheels();
-  } else {
-    wall_follower.fsm_state = NO_WALL_FOUND;
-  }
+  Wall_Follower_States_t event = Wall_Followe_Read_Events(adc_values, &flag); 
+  Wall_Follower_FSM(event, flag, &motor_controller, &pd, adc_values);
+  Run_State_Machine(&motor_controller);
 
+  // Debugging:
+  #if defined(WALL_FOLLOWER_DEBUG)
+    uint8_t fallower_output[150];
+    char* state_str;
+    char* event_str;
+    switch(motor_controller.state) {
+      case FORWARD:
+        state_str = "FORWARD";
+        break;
+      case LEFT:
+        state_str = "LEFT";
+        break;
+      case RIGHT:
+        state_str = "RIGHT";
+        break;
+      default:
+        state_str = "IDLE";
+        break;
+    }
+
+    switch(event) {
+      case NO_WALL_FOUND:
+        event_str = "No Wall Found";
+        break;
+      case WALL_FOUND:
+        event_str = "Follow Wall";
+        break;
+      case TURN:
+        event_str = "Turn";
+        break;
+      case U_TURN:
+        event_str = "U Turn";
+        break;
+      default:
+        event_str = "No Wall Found";
+        break;
+    }
+
+    sprintf((char*)fallower_output, "Center %d, Left %d, Right, %d, error: %d, Left Speed: %d, Right Speed: %d, Direction: %s, Events: %s\n\r", adc_values.center, adc_values.left, adc_values.right, pd.error, motor_controller.speed[0], motor_controller.speed[1], state_str, event_str); 
+    // sprintf((char*)fallower_output, "Center %d, Left %d, Right, %d, error: %d, Left Speed: %d, Right Speed: %d, Direction: %s, Events: %s, Ticks: %d\n\r", adc_values.center, adc_values.left, adc_values.right, pd.error, motor_controller.speed[0], motor_controller.speed[1], state_str, event_str, turn_ticks); 
+    UART0_OutString(fallower_output);
+    Variable_Delay(2);
+  #endif
   /*
   if(adc_values.center < WALL_FOUND_MAX && wall_follower.fsm_state == NO_WALL_FOUND) {
     if(wall_state == LEFT_WALL) {

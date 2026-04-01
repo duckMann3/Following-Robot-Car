@@ -19,7 +19,7 @@ typedef struct {
   int32_t error;
   real_t Kp;
   real_t Kd;
-  real_t previous_error;
+  real_t prev_error;
 } pd_controller_t;
 
 typedef struct {
@@ -28,6 +28,8 @@ typedef struct {
   real_t Kp;
 } p_controller_t;
 
-uint32_t update_pd_controller(pd_controller_t* controller, uint32_t measurement);
+uint32_t update_p_controller(p_controller_t* controller, uint32_t measurement);
+
+uint32_t Update_PD(pd_controller_t* controller, uint32_t measurement);
 
 #endif

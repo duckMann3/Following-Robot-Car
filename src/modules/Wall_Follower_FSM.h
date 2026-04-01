@@ -11,36 +11,34 @@
 #define WALL_FOLLOWER_FSM_H
 
 #include <stdint.h>
+#include "IR_Sensor.h"
+#include "LED_FSM.h"
 #include "Motor_Controller.h"
+#include "PD_Controller.h"
 
+typedef enum { LEFT_WALL, RIGHT_WALL, NOT_SET } Wall_Flag_t;
 
+typedef enum { NO_WALL_FOUND, WALL_FOUND, TURN, U_TURN } Wall_Follower_States_t;
+
+//=====================================
+//       WALL FOLLOWER THRESHOLDS
+//=====================================
 enum {
-  EMERGYENCY_STOP = 4000,
-  WALL_FOUND_MAX = 2100,
-  // Wall Follower Thresholds:
-  WALL_FOLLOW_SIDE_THRESHOLD_MIN = 1500,
-  WALL_FOLLOW_SIDE_THRESHOLD_MAX = 4040,
-
-  BASE_SPEED = 5000
+  // Center (Find or Hit Wall):
+  WALL_FOUND_MAX = 2900,
+  // Left/Right Wall Follow:
+  WALL_SIDE_MIN = 1800,
+  WALL_SIDE_MAX = 3900,
+  // Motor Base Speed (Small Values Are For Testing):
+  BASE_SPEED_TEST = 2000,
+  BASE_SPEED = 5000,
+  // Motor Base Speed for Sharp Turns:
+  BASE_LOW   = 2000,
+  BASE_SHARP = 4000
 };
 
-/*
-void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks);
+Wall_Follower_States_t Wall_Followe_Read_Events(adc_readings_t adc_values, Wall_Flag_t* Set_Flag);
 
-bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval);
+void Wall_Follower_FSM(Wall_Follower_States_t events, Wall_Flag_t Set_Flag, MotorController_t* motor, pd_controller_t* pd, adc_readings_t adc_values);
 
-bool ADC_Read_Detect(adc_readings_t* readings);
-
-typedef enum { LEFT_WALL, RIGHT_WALL, NONE } follower_flag_t;
-typedef enum { NO_WALL_FOUND, WALL_FOUND, TURN, U_TURN } follower_states_t;
-
-typedef struct {
-  // MotorController_t state = {IDLE, {STOP, STOP}};
-  follower_flag_t wall_state;
-  follower_states_t fsm_state;
-} Wall_Follower_t;
-
-void update_fsm(int event);
-
-*/
 #endif

@@ -9,7 +9,7 @@
 // Team members: David Ca, Jonathan Fuentes
 #include "Object_Follower_FSM.h"
 
-Obj_Follower_State_t ADC_Read_Events(adc_readings_t adc_values) {
+Obj_Follower_State_t Obj_Follower_Read_Events(adc_readings_t adc_values) {
     Obj_Follower_State_t events = NO_OBJECT_DETECTED;
     if(adc_values.center > EMERGYENCY_STOP_10CM_MAX || adc_values.left > EMERGYENCY_STOP_10CM_MAX || adc_values.right > EMERGYENCY_STOP_10CM_MAX) {
         events = EMERGENCY_STOP;
@@ -30,12 +30,14 @@ Obj_Follower_State_t ADC_Read_Events(adc_readings_t adc_values) {
 }
 
 void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, MotorController_t* motor, p_controller_t* p, adc_readings_t adc_values) {
+    // uint32_t speed = 0;
     switch(events) {
         case NO_OBJECT_DETECTED:
             *motor = (MotorController_t){IDLE, {0, 0}};
             Stop_Both_Wheels();
             break;
         case FORWARD_BACK:
+            Start_Both_Wheels();
             p -> error = p -> setpoint - adc_values.center;
             if(p -> error > 0) {
                 motor -> state = FORWARD;
@@ -47,6 +49,7 @@ void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, Mo
             motor -> speed[1] = p -> Kp*(p -> error);
             break;
         case TURN_FACE_LEFT:
+            Start_Both_Wheels();
             motor -> state = LEFT;
             p -> error = p -> setpoint - adc_values.left;
             p -> error = p -> error * ERR_NORM;
@@ -54,6 +57,7 @@ void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, Mo
             motor -> speed[1] = p -> Kp*(p -> error);
             break;
         case TURN_FACE_RIGHT:
+            Start_Both_Wheels();
             motor -> state = RIGHT;
             p -> error = p -> setpoint - adc_values.right;
             p -> error = p -> error * ERR_NORM;
@@ -61,6 +65,7 @@ void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, Mo
             motor -> speed[1] = p -> Kp*(p -> error);
             break;
         case FORWARD_BACK_PIVOT_LEFT:
+            Start_Both_Wheels();
             motor -> state = LEFT;
             p -> error = p -> setpoint - adc_values.left;
             if(p -> error > 0) {
@@ -73,6 +78,7 @@ void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, Mo
             motor -> speed[1] = (p -> Kp)*(p -> error)*0.15;
             break;
         case FORWARD_BACK_PIVOT_RIGHT:
+            Start_Both_Wheels();
             motor -> state = RIGHT;
             p -> error = p -> setpoint - adc_values.right;
             if(p -> error > 0) {

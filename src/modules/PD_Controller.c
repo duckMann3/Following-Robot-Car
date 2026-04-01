@@ -9,15 +9,15 @@
 // Team members: David Ca, Jonathan Fuentes
 #include "PD_Controller.h"
 
-uint32_t update_pd_controller(pd_controller_t* controller, uint32_t measurement) {
+uint32_t Update_PD(pd_controller_t* controller, uint32_t measurement) {
     // Calculate error
     controller -> error = controller -> setpoint - measurement;
 
     // Calculate derivative
-    real_t derivative = controller -> error - controller -> previous_error;
+    real_t derivative = controller -> error - controller -> prev_error;
 
     // Update previous error
-    controller -> previous_error = controller -> error;
+    controller -> prev_error = controller -> error;
 
     // Calculate control output (not used in current implementation, but can be returned or used to adjust motor speeds)
     real_t control_output = (controller -> Kp * controller -> error) + (controller -> Kd * derivative);

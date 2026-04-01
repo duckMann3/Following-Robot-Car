@@ -16,6 +16,9 @@
 #include "PD_Controller.h"
 #include <stdint.h>
 
+//=======================================
+//          OBJECT FOLLOWR STATES
+//=======================================
 typedef enum {
     NO_OBJECT_DETECTED,
     FORWARD_BACK,
@@ -30,29 +33,18 @@ typedef enum {
 //       OBJECT FOLLOWER THRESHOLDS
 //=====================================
 typedef enum {
-  OBJECT_IN_RANGE,
-  OBJECT_OUT_OF_RANGE
-} ObjectState_t;
-
-typedef enum {
-  EMERGYENCY_STOP_10CM_MAX = 3800,
-  SET_POINT_THRESHOLD_MIN = 1615,
-  SET_POINT_THRESHOLD_MAX = 1665,
-
-  DETECT_ON_MIN = 1500,
-  DETECT_ON_MAX = 3200,
-
+  EMERGYENCY_STOP_10CM_MAX = 3800, // Max stop
+  // Center Sensor Threshold:
+  DETECT_ON_MIN = 1500, 
+  DETECT_ON_MAX = 3200, 
+  // Left & Right Sensor Threshold:
   DETECT_ON_SIDE_MIN = 1500,
   DETECT_ON_SIDE_MAX = 3200,
-
-  DETECT_ON_TICK_COUNT = 10,
-  DETECT_EMERGENCY_TICK_COUNT = 5,
-  DETECT_OFF_TICK_COUNT = 12,
-
+  // Normalize negative errors:
   ERR_NORM = -1
 } Detect_Thresholds_t;
 
-Obj_Follower_State_t ADC_Read_Events(adc_readings_t adc_values);
+Obj_Follower_State_t Obj_Follower_Read_Events(adc_readings_t adc_values); 
 void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, MotorController_t* motor, p_controller_t* p, adc_readings_t adc_values);
 
 #endif // OBJECT_FOLLOWER_FSM_H
