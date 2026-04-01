@@ -11,6 +11,7 @@
 #include "PD_Controller.h"
 #include "Wall_Follower_FSM.h"
 
+/*
 bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval) {
     return (readings -> center > eval ||
             readings -> right  > eval ||
@@ -47,3 +48,4 @@ void update_fsm(int event) {
     }
 
 }
+*/

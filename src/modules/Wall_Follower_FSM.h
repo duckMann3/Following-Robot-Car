@@ -24,6 +24,7 @@ enum {
   BASE_SPEED = 5000
 };
 
+/*
 void Detect_Object_State(FOLLOWER_STATES* follower_state, adc_readings_t adc_values, ObjectState_t* object_state, uint32_t* ticks);
 
 bool ADC_Read_Min(adc_readings_t* readings, Detect_Thresholds_t eval);
@@ -41,4 +42,5 @@ typedef struct {
 
 void update_fsm(int event);
 
+*/
 #endif

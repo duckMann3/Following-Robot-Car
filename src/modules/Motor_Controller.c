@@ -9,9 +9,7 @@
 
 #include "Motor_Controller.h"
 #include "../tm4c123gh6pm.h"
-#include "../drivers/timers.h"
-#include "../drivers/gpio.h"
-#include "../drivers/pwm.h"
+
 
 void PortB_Direction_Init(void) {
 	SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R1; // activate Port B clock

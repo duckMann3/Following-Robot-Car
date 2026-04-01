@@ -53,13 +53,8 @@ void PortE_Sharp_IR_Init(void);
 
 // For Our Direct Project Specs **** Change this Comment After ****:
 void ADC1_SharpIR_Seq2_Init(void);
-void ADC1_SharpIR_Seq2_Enable(void);
-void ADC1_SharpIR_Seq2_Disable(void);
-uint32_t ADC1_Single_Channel_InSeq2(void);
 void ADC1_Three_Channel_InSeq2_Test(adc_readings_t* readings);
 void ADC1_Three_Channel_InSeq2(uint32_t *center, uint32_t *right, uint32_t *left); 
 
-void ADC_Init298(void);
-void ADC_In298(unsigned long *ain2, unsigned long *ain9, unsigned long *ain8);
 
 #endif

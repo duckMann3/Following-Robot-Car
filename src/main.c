@@ -41,7 +41,7 @@
 //       UART DEBUGGING FLAGS
 // ===================================
 // #define OBJECT_FOLLOWER_DEBUG
-#define WALL_FOLLOWER_DEBUG
+// #define WALL_FOLLOWER_DEBUG
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
@@ -114,27 +114,54 @@ void GPIOPortF_Handler(void) {
 
 void ADC1Seq2_Handler(void){
   ADC1_ISC_R = ADC_ISC_IN2;   // Acknowledge interrupt
-  ReadADCMedianFilter_Test(&adc_values);
+  ReadADCMedianFilter(&adc_values);
 }
 
 void Object_Follower(void) {
   // Helper Variables:
-  // static ObjectState_t object_state = OBJECT_OUT_OF_RANGE; // Keep track of Object within Range
-  static p_controller_t p = {.setpoint = 2300, .error = 0, .Kp = 0.25};
+  static p_controller_t p = {.setpoint = 2300, .error = 0, .Kp = 5};
   MotorController_t motor_controller = {.state = IDLE, .speed = {0, 0}};
 
   Obj_Follower_State_t events = ADC_Read_Events(adc_values);
-  Object_Follower_FSM(events, &motor_controller, &p, adc_values);
+  Object_Follower_FSM(&State, events, &motor_controller, &p, adc_values);
   Start_Both_Wheels();
   Run_State_Machine(&motor_controller);
 
   #if defined(OBJECT_FOLLOWER_DEBUG)
-    uint8_t object_output[100];                              // For debugging
-    sprintf((char*)object_output, "Center %d, Left %d, Right %d, error: %d, error_left: %d, speed test: %d\n\r", adc_values.center, adc_values.left, adc_values.right, error, error_left, speed_test);
+    char* event_changes;
+    uint8_t object_output[100];
+    switch(events) {
+      case NO_OBJECT_DETECTED:
+        event_changes = "No Object Detected";
+        break;
+      case FORWARD_BACK:
+        event_changes = "Forward Back";
+        break;
+      case TURN_FACE_LEFT:
+        event_changes = "Face Left";
+        break;
+      case TURN_FACE_RIGHT:
+        event_changes = "Face Right";
+        break;
+      case FORWARD_BACK_PIVOT_LEFT:
+        event_changes = "Left Pivot";
+        break;
+      case FORWARD_BACK_PIVOT_RIGHT:
+        event_changes = "Right Pivot";
+        break;
+      case EMERGENCY_STOP:
+        event_changes = "Emergency Stop";
+        break;
+      default: 
+        event_changes = "No Object Detected";
+        break;
+    }
+    sprintf((char*)object_output, "Center %d, Left %d, Right %d, error: %d, speed left: %d, speed right: %d, event: %s\n\r", adc_values.center, adc_values.left, adc_values.right, p.error, motor_controller.speed[0], motor_controller.speed[0], event_changes);
     UART0_OutString(object_output);
     Variable_Delay(2);
   #endif
 }
+
 
 void Wall_Follower(void) {
   Wall_Follower_t wall_follower = {
