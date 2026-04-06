@@ -1,0 +1,20 @@
+# Debugging Log
+*Note: Since the Debug Log was introduced later into project deliverable requirements, the information below is not specific to any date in the project stages.*
+
+---
+## Requirements:
+* Issues you encountered
+* Debugging approach
+* How you and your team resolved tehm
+## Debugging Tools:
+* UART (Serial Print Out): ADC Values, Speed (PWM values), Switch case with `char*` string messages, output ticks.
+* Keil uVision Debugger Tool:
+    * Stack Traces
+    * "Step Into, Step Out Of" Features
+    * Memory Window Feature
+* Test Types:
+    * PWM Tests (testing with specific PWM speeds for turning and speed). 
+    * Proportional Tests (using P-controller and testing different Kp constant values).
+    * Module tests (using `if define`) & commenting out preprocessors to ensure consistent behavior.
+## Report
+Based on **Debugging Tools**, our debugging process consisted of using tools that existed within the Keil uVision IDE. On top of that, we also used other creative methods to debug, such as UART to print current values and `if define` to ensure consistent behavior. First, the major problems that we encountered with Project 2 started with the LED state machine. This kept track of the LED states across the following modes: INACTIVE, MODE 1 (Object Follower), and MODE 2 (Wall Follower). For this issue, we mainly relied on commenting out code, using switch cases, and UART which we implemented early on. In the dedicated UART files (`uart.c/.h`), we also added a type definition that allowed us to create instances that were `uint8_t[50 or 100]`. We named this type `output_string`. This was done so that keeping track of which print statements belonged to which module in our projects. For example, if we wanted to test and see which state our FSM was on, but the LEDs weren't behaving as expected, we would create an instance called `output_string led_state_str;`. Then, we used this value to store and print messages later. There was also a point in our debugging process where we experimented with stack traces and the Memory Window feature in Keil. This was mainly for the ADC tests that we did as an in class assignment. But, those results weren't as fruitful, because it was difficult to step through and decode the hex values. With more time and guidance, this feature could be helpful, but UART was the easiest. Further into the project, we heavily utilized a combination of `if define` preprocessors (similar to how we would write them in `ModuleTest.c`) and UART to debug issues with our Wall/Object Follower. We would do this process by first creating a macro, such as `WALL_FOLLOWER_DEBUG` or `OBJECT_FOLLOWER_DEBUG`. These macros were commented out whenever the other was being tested. So, if Wall Follower needed testing, object follower debug would be commented out. Then, within each respective function that controlled wall or object follower, we wrote UART print statements with their associated variables (i.e: `ticks`, `str`, `direction_change`, etc.). These variables would store important information which we would run through a switch case that would take in `enum` values and assign a helper variable `str` to store a message. A good example was understanding which state our follower was in using this exact method. We started with `typedef enum direction_change = IDLE;`, then the code would execute, near the end of execution a switch statement would reassign `direction_change = FORWARD;`, or `LEFT`, or `RIGHT`, etc. Finally, this result would be printed. Of course, this is a very crude implementation, but it was helpful to test either way instead of debugging a long string of FSM states. The purpose of this behavior is to remove debug statements extremely quickly without having to manually comment out code every time we wanted to test or not. This was important to ensure consistent behavior too, because if the print statements were left there while on-ground testing, the follower would behavior differently!
