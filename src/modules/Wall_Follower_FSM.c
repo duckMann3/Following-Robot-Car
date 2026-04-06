@@ -51,6 +51,7 @@ Wall_Follower_States_t Wall_Followe_Read_Events(adc_readings_t adc_values, Wall_
 }
 
 void Wall_Follower_FSM(Wall_Follower_States_t events, Wall_Flag_t Set_Flag, MotorController_t* motor, pd_controller_t* pd, adc_readings_t adc_values) {
+    // uint8_t output[100];
     static uint8_t turn_ticks = 0;
     switch(events) {
         case NO_WALL_FOUND:
@@ -61,35 +62,43 @@ void Wall_Follower_FSM(Wall_Follower_States_t events, Wall_Flag_t Set_Flag, Moto
             Start_Both_Wheels();
             motor -> state = FORWARD;
             if(Set_Flag == LEFT_WALL) {
-                motor -> speed[0] = BASE_SPEED_TEST + Update_PD(pd, adc_values.left);
-                motor -> speed[1] = BASE_SPEED_TEST - Update_PD(pd, adc_values.left);
+                // adjust = Update_PD(pd, adc_values.left);
+                // sprintf((char*)output, "Control Output (WALL FOLLOW): %d\n\r", adjust);
+                motor -> speed[0] = BASE_SPEED_TEST_2 + Update_PD(pd, adc_values.left);
+                motor -> speed[1] = BASE_SPEED_TEST_2 - Update_PD(pd, adc_values.left);
+                // UART0_OutString(output);
+                Variable_Delay(2);
             }  
             if(Set_Flag == RIGHT_WALL) { 
-                motor -> speed[0] = BASE_SPEED_TEST - Update_PD(pd, adc_values.right);
-                motor -> speed[1] = BASE_SPEED_TEST + Update_PD(pd, adc_values.right);
+                motor -> speed[0] = BASE_SPEED_TEST_2 - Update_PD(pd, adc_values.right);
+                motor -> speed[1] = BASE_SPEED_TEST_2 + Update_PD(pd, adc_values.right);
             }
             break;
         case TURN:
-            if(Set_Flag == LEFT_WALL)  *motor = (MotorController_t){RIGHT, {2000, 4000}};
-            if(Set_Flag == RIGHT_WALL) *motor = (MotorController_t){LEFT, {4000, 2000}};
+            if(Set_Flag == LEFT_WALL)  *motor = (MotorController_t){RIGHT, {TEST_2_BASE_LOW, TEST_2_BASE_SHARP}};
+            if(Set_Flag == RIGHT_WALL) *motor = (MotorController_t){LEFT, {TEST_2_BASE_SHARP, TEST_1_BASE_LOW}};
             Start_Both_Wheels();
             break;
         case U_TURN:
             if(Set_Flag == LEFT_WALL) { 
+                // sprintf((char*)output, "Control Output (U-TURN): %d\n\r", adjust);
+                // adjust = Update_PD(pd, adc_values.left);
                 turn_ticks++;
                 motor -> state = FORWARD;
                 // pd -> error = pd -> setpoint - adc_values.left;
-                motor -> speed[0] = BASE_SPEED_TEST + 2.5*Update_PD(pd, adc_values.left);
-                motor -> speed[1] = BASE_SPEED_TEST - 0.5*Update_PD(pd, adc_values.left);
-                if(turn_ticks >= 6) {
+                motor -> speed[0] = BASE_SPEED_TEST_2 + 2.5*Update_PD(pd, adc_values.left);
+                motor -> speed[1] = BASE_SPEED_TEST_2 - 0.5*Update_PD(pd, adc_values.left);
+                if(turn_ticks >= TICKS_TEST_2) {
                     motor -> state = LEFT;
                     turn_ticks = 0;
                 }
+                // UART0_OutString(output);
+                // Variable_Delay(2);
             }
             if(Set_Flag == RIGHT_WALL) { 
                 motor -> state = RIGHT;
-                motor -> speed[0] = BASE_SPEED_TEST - Update_PD(pd, adc_values.right);
-                motor -> speed[1] = BASE_SPEED_TEST + Update_PD(pd, adc_values.right);
+                motor -> speed[0] = BASE_SPEED_TEST_2 - Update_PD(pd, adc_values.right);
+                motor -> speed[1] = BASE_SPEED_TEST_2 + Update_PD(pd, adc_values.right);
             }
             Start_Both_Wheels();
             break;
