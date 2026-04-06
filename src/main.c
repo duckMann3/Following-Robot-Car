@@ -69,7 +69,7 @@ int main(void){
         Stop_Both_Wheels();
         break;
       case ACTIVE_MODE_1:
-        // Object_Follower();
+        Object_Follower();
         break;
       case ACTIVE_MODE_2:
         Wall_Follower();
@@ -160,7 +160,7 @@ void Object_Follower(void) {
 }
 
 void Wall_Follower(void) {
-  static pd_controller_t pd = {.setpoint = 2950, .error = 0, .Kp = 0.2, .Kd = 0.05, .prev_error = 0};
+  static pd_controller_t pd = {.setpoint = 2850, .error = 0, .Kp = 0.2, .Kd = 0.05, .prev_error = 0};
   static MotorController_t motor_controller = {.state = IDLE, .speed = {0, 0}};
   static Wall_Flag_t flag = NOT_SET;
 

@@ -10,6 +10,10 @@
 #ifndef WALL_FOLLOWER_FSM_H
 #define WALL_FOLLOWER_FSM_H
 
+// #define WALL_TEST_1
+#define WALL_TEST_2
+// #define WALL_TEST_3
+
 #include <stdint.h>
 #include "IR_Sensor.h"
 #include "LED_FSM.h"
@@ -24,30 +28,41 @@ typedef enum { NO_WALL_FOUND, WALL_FOUND, TURN, U_TURN } Wall_Follower_States_t;
 //       WALL FOLLOWER THRESHOLDS
 //=====================================
 enum {
-  // Center (Find or Hit Wall):
-  // WALL_FOUND_MAX = 2900,
-  WALL_FOUND_MAX = 2500,
   // Left/Right Wall Follow:
   WALL_SIDE_MIN = 1500,
   WALL_SIDE_MAX = 4250,
   // Motor Base Speed (Small Values Are For Testing):
   // Motor Base Speed for Sharp Turns:
-  BASE_LOW   = 2000,
-  BASE_SHARP = 4000,
+
   //============ Speed Test #1 @ 2000 Base Speed: =============
-  /* 
-      NOTE: This turn was somewhat effective (not perfectly 90-degrees
-      but it didn't turn over 90-degrees which is good!!)
-  */
-  BASE_SPEED_TEST_1 = 2000,
-  TEST_1_BASE_LOW   = 1500,
-  TEST_1_BASE_SHARP = 1800,
-  TICKS_TEST_1 = 8,
+  #if defined(WALL_TEST_1)
+    // NOTE: This turn was somewhat effective (not perfectly 90-degrees
+    // but it didn't turn over 90-degrees which is good!!)
+    // Center (Find or Hit Wall):
+    WALL_FOUND_MAX = 2900,
+    BASE_SPEED = 2000,
+    BASE_LOW   = 1500,
+    BASE_SHARP = 1800,
+    TICKS = 8,
+  #endif
   //============ Speed Test #2 @ 4000 Base Speed: =============
-  BASE_SPEED_TEST_2 = 4000,
-  TEST_2_BASE_LOW   = 500,
-  TEST_2_BASE_SHARP = 3000,
-  TICKS_TEST_2 = 4,
+  #if defined(WALL_TEST_2)
+    // Center (Find or Hit Wall):
+    WALL_FOUND_MAX = 2200,
+    BASE_SPEED = 4000,
+    BASE_LOW   = 800,
+    BASE_SHARP = 3000,
+    TICKS = 4,
+  #endif
+  //============ Speed Test #3 @ 6000 Base Speed: =============
+  #if defined(WALL_TEST_3)
+    // Center (Find or Hit Wall):
+    WALL_FOUND_MAX = 1500,
+    BASE_SPEED = 6000,
+    BASE_LOW   = 500,
+    BASE_SHARP = 3250,
+    TICKS = 3,
+  #endif
 };
 
 Wall_Follower_States_t Wall_Followe_Read_Events(adc_readings_t adc_values, Wall_Flag_t* Set_Flag);
