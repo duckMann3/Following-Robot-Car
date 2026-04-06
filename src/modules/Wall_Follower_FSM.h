@@ -11,8 +11,10 @@
 #define WALL_FOLLOWER_FSM_H
 
 // #define WALL_TEST_1
-#define WALL_TEST_2
+// #define WALL_TEST_2
 // #define WALL_TEST_3
+// #define WALL_TEST_4
+#define WALL_TEST_5
 
 #include <stdint.h>
 #include "IR_Sensor.h"
@@ -59,9 +61,27 @@ enum {
     // Center (Find or Hit Wall):
     WALL_FOUND_MAX = 1500,
     BASE_SPEED = 6000,
-    BASE_LOW   = 500,
-    BASE_SHARP = 3250,
+    BASE_LOW   = 800,
+    BASE_SHARP = 4000,
     TICKS = 3,
+  #endif
+  //============ Speed Test #4 @ 8000 Base Speed: =============
+  #if defined(WALL_TEST_4)
+    // Center (Find or Hit Wall):
+    WALL_FOUND_MAX = 1500,
+    BASE_SPEED = 8698, // 7200
+    BASE_LOW   = 2000,
+    BASE_SHARP = 4100,
+    TICKS = 2
+  #endif
+  //============ Speed Test #5 @ 7500 Base Speed: =============
+  #if defined(WALL_TEST_5)
+    // Center (Find or Hit Wall):
+    WALL_FOUND_MAX = 1500,
+    BASE_SPEED = 8700, 
+    BASE_LOW   = 3200, // 2000 
+    BASE_SHARP = 5100,
+    TICKS = 3
   #endif
 };
 

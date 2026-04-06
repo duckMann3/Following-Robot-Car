@@ -39,7 +39,7 @@ typedef enum {
   DETECT_ON_MAX = 3200, 
   // Left & Right Sensor Threshold:
   DETECT_ON_SIDE_MIN = 1500,
-  DETECT_ON_SIDE_MAX = 3200,
+  DETECT_ON_SIDE_MAX = 3000,
   // Normalize negative errors:
   ERR_NORM = -1
 } Detect_Thresholds_t;

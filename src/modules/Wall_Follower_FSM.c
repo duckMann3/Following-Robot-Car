@@ -49,14 +49,14 @@ void Wall_Follower_FSM(Wall_Follower_States_t events, Wall_Flag_t Set_Flag, Moto
                 motor -> speed[1] = BASE_SPEED - Update_PD(pd, adc_values.left);
             }  
             if(Set_Flag == RIGHT_WALL) { 
-                motor -> speed[0] = BASE_SPEED - Update_PD(pd, adc_values.right);
+                motor -> speed[0] = BASE_SPEED - (Update_PD(pd, adc_values.right) + 225);
                 motor -> speed[1] = BASE_SPEED + Update_PD(pd, adc_values.right);
             }
             break;
         case TURN:
             Start_Both_Wheels();
             if(Set_Flag == LEFT_WALL)  *motor = (MotorController_t){RIGHT, {BASE_LOW, BASE_SHARP}};
-            if(Set_Flag == RIGHT_WALL) *motor = (MotorController_t){LEFT, {BASE_SHARP, BASE_LOW}};
+            if(Set_Flag == RIGHT_WALL) *motor = (MotorController_t){LEFT, {BASE_SHARP + 1000, BASE_LOW + 300}};
             break;
         case U_TURN:
             Start_Both_Wheels();

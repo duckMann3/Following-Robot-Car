@@ -37,11 +37,10 @@
 #include "modules/Wall_Follower_FSM.h"
 #include "modules/PD_Controller.h"
 
-// ===================================
-//       UART DEBUGGING FLAGS
-// ===================================
 // #define OBJECT_FOLLOWER_DEBUG
 // #define WALL_FOLLOWER_DEBUG
+
+#define TEN_SAMPLES 10
 
 extern void DisableInterrupts(void);
 extern void EnableInterrupts(void);
@@ -107,6 +106,9 @@ void System_Init(void) {
 void GPIOPortF_Handler(void) {
   Simple_Btn_Debounce();
   LED_State_Toggle_Handler(&State); // Note replace with GPIOPortF_Handler()
+  for(int i = 0; i < TEN_SAMPLES; i++) {
+    ReadADCMedianFilter(&adc_values);
+  }
   SW_Intrpt_Clear();
 }
 
@@ -141,7 +143,7 @@ void Object_Follower(void) {
         event_changes = "Face Right";
         break;
       case FORWARD_BACK_PIVOT_LEFT:
-        event_changes = "Left Pivot";
+					event_changes = "Left Pivot";
         break;
       case FORWARD_BACK_PIVOT_RIGHT:
         event_changes = "Right Pivot";

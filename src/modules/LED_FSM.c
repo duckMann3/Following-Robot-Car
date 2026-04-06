@@ -12,6 +12,8 @@
 #include "../tm4c123gh6pm.h"
 #include "../drivers/gpio.h"
 #include "../drivers/timers.h"
+// #include "../drivers/adc.h"
+// #include "../modules/IR_Sensor.h"
 
 output_string led_state_str;
 // ===================================
@@ -51,6 +53,7 @@ void LED_State_Toggle_Handler(FOLLOWER_STATES* State) {
       *State = ACTIVE_MODE_1;
     }
   } 
+
 }
 
 void LED_State_Output(FOLLOWER_STATES State) {
@@ -70,11 +73,3 @@ void LED_State_Output(FOLLOWER_STATES State) {
   }
   UART0_OutString(led_state_str);
 }
-
-// void GPIOPortF_Handler(void) {
-//   Simple_Btn_Debounce();
-//   if(SW1_Is_Pressed()) {
-//       // ADC1_ACTSS_R ^= ADC1_ACTIVATE_SS2;           // Enable sample sequencer 3
-//       // follower_states = ACTIVE_MODE_1;
-//   }
-// }

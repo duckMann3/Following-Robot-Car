@@ -28,9 +28,6 @@ typedef struct {
   real_t Kp;
 } p_controller_t;
 
-uint32_t update_p_controller(p_controller_t* controller, uint32_t measurement);
-
-// uint32_t Update_PD(pd_controller_t* controller, uint32_t measurement);
 int32_t Update_PD(pd_controller_t* controller, uint32_t measurement);
 
 #endif
