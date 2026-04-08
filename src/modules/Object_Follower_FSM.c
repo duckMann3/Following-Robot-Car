@@ -30,7 +30,6 @@ Obj_Follower_State_t Obj_Follower_Read_Events(adc_readings_t adc_values) {
 }
 
 void Object_Follower_FSM(FOLLOWER_STATES* State, Obj_Follower_State_t events, MotorController_t* motor, p_controller_t* p, adc_readings_t adc_values) {
-    // uint32_t speed = 0;
     switch(events) {
         case NO_OBJECT_DETECTED:
             *motor = (MotorController_t){IDLE, {0, 0}};

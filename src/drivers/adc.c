@@ -56,16 +56,6 @@ void ADC1_SharpIR_Seq2_Init(void){
 	NVIC_EN1_R = (1 << (50-32));
 }
 
-void ADC1_Three_Channel_InSeq2_Test(adc_readings_t* readings) {
-	ADC1_PSSI_R |= ADC_ACTSS_ASEN2; // Initiate SS2
-	while ((ADC1_RIS_R & ADC_ACTSS_ASEN2) == 0){} // wait for conversion to complete
-	
-	readings -> center = ADC1_SSFIFO2_R & 0xFFF;
-	readings -> right  = ADC1_SSFIFO2_R & 0xFFF;
-	readings -> left   = ADC1_SSFIFO2_R & 0xFFF;
-	ADC1_ISC_R = ADC_ACTSS_ASEN2;
-}
-
 void ADC1_Three_Channel_InSeq2(uint32_t *center, uint32_t *right, uint32_t *left) {
 	*right = ADC1_SSFIFO2_R & 0xFFF;
 	*left  = ADC1_SSFIFO2_R & 0xFFF;
