@@ -20,8 +20,6 @@ typedef enum {
     ACTIVE_MODE_2
 } FOLLOWER_STATES;
 
-
-
 void LED_State_Control(FOLLOWER_STATES State);
 
 void LED_State_Toggle_Handler(FOLLOWER_STATES* State);

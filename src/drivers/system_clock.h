@@ -1,4 +1,4 @@
-// clock.h
+// system_clock.h
 // Course number: CECS 347
 // Term: Spring 2026
 // Project number: 2

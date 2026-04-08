@@ -11,6 +11,9 @@
 #ifndef MOTOR_CONTROLLER_H
 #define MOTOR_CONTROLLER_H
 #include <stdint.h>
+#include "../drivers/timers.h"
+#include "../drivers/gpio.h"
+#include "../drivers/pwm.h"
 
 // ================================================
 //              MOTOR CONTROLLER DEFINITIONS 
@@ -31,27 +34,10 @@ typedef enum {
     IDLE     = 0x00
 } direction_t;
 
-// Speed Values for PWM Duty Cylce:
-/*
-typedef enum {
-    STOP     = 0,
-    SPEED_35 = 3500,
-    SPEED_60 = 6000,
-    SPEED_80 = 8000,
-    SPEED_98 = 9800
-} speed_t;
-*/ 
-typedef enum {
-    STOP     = 0,
-    SPEED_60 = 6000,
-    SPEED_80 = 8000,
-    SPEED_98 = 9800
-} speed_t;
-
 // State Machine Structure:
 typedef struct {
     direction_t state;  // Direction state of the motor
-    speed_t speed[2];   // Duty cycle for PWM1: left & right wheels
+    uint32_t speed[2];   // Duty cycle for PWM1: left & right wheels
 } MotorController_t;
 
 #define DIRECTION               (*((volatile uint32_t *)0x4000503C))

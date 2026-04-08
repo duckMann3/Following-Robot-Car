@@ -83,9 +83,9 @@ void Stop_Both_Wheels(void) {
 }
 
 void Set_Left_Speed(uint16_t duty){
-  PWM1_0_CMPA_R = duty - 1;             // 6) count value when output rises
+  PWM1_0_CMPA_R = duty - 1;             
 }
-// Set duty cycle for Right Wheel: PB7
+
 void Set_Right_Speed(uint16_t duty){
-  PWM1_0_CMPB_R = duty - 1;             // 6) count value when output rises
+  PWM1_0_CMPB_R = duty - 1;             
 }

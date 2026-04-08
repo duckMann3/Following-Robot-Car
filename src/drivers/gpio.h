@@ -13,10 +13,6 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-// ***** DO TESTS: LED vs. Individual PF1-3 MACROS *****
-// Updated Design: PortF Single LED MACRO
-
-// Initial Design: Separate LED MACROS
 #define PF1                  (*((volatile uint32_t*)0x40025008))
 #define PF2                  (*((volatile uint32_t*)0x40025010))
 #define PF3                  (*((volatile uint32_t*)0x40025020))

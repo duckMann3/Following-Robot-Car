@@ -21,12 +21,10 @@
 
 #define GPIO_PORTB_TIMER_PIN_EN     0x00000004
 
+#define SIMPLE_DEBOUNCE_GEN_DELAY 800000
+
 void Busy_Wait_Delay(void);
 
-//=========================================================
-//        SWITCH DEBOUNCE: PORTF REGISTER MASKS & VALUES 
-//=========================================================
-#define SIMPLE_DEBOUNCE_GEN_DELAY 800000
 void Simple_Btn_Debounce(void);
 
 void Variable_Delay(uint8_t delay);

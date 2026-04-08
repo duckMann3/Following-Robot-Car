@@ -22,8 +22,7 @@
 //=========================================
 //        PWM REGISTER MASKS & VALUES 
 //=========================================
-// #define PERIOD            10000 // (40MHz / 2 (PWM Divider)) / 10000 (PERIOD) = 2000Hz PWM Frequency
-#define PERIOD 8000
+#define PERIOD 10000 // 10000 // (40MHz / 2 (PWM Divider)) / 10000 (PERIOD) = 2000Hz PWM Frequency
 
 void PortD_PWM_Init();
 

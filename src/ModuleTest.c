@@ -20,7 +20,6 @@
 #include "drivers/uart.h"
 #include "drivers/pwm.h"
 #include "drivers/adc.h"
-#include "drivers/qei.h"
 // Modules
 #include "modules/LED_FSM.h"
 #include "modules/IR_Sensor.h"

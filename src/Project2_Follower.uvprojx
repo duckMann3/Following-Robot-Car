@@ -416,14 +416,34 @@
               <FilePath>.\modules\Motor_Controller.h</FilePath>
             </File>
             <File>
-              <FileName>P_Controller.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\modules\P_Controller.c</FilePath>
+              <FileName>PD_Controller.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\modules\PD_Controller.h</FilePath>
             </File>
             <File>
-              <FileName>P_Controller.h</FileName>
+              <FileName>PD_Controller.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\modules\PD_Controller.c</FilePath>
+            </File>
+            <File>
+              <FileName>Object_Follower_FSM.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\modules\Object_Follower_FSM.c</FilePath>
+            </File>
+            <File>
+              <FileName>Wall_Follower_FSM.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\modules\Wall_Follower_FSM.c</FilePath>
+            </File>
+            <File>
+              <FileName>Object_Follower_FSM.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\modules\P_Controller.h</FilePath>
+              <FilePath>.\modules\Object_Follower_FSM.h</FilePath>
+            </File>
+            <File>
+              <FileName>Wall_Follower_FSM.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\modules\Wall_Follower_FSM.h</FilePath>
             </File>
           </Files>
         </Group>
