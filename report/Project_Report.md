@@ -190,25 +190,30 @@ We decided to go with a mix of Design Option A & B. The main difference is in th
 ---
 
 # 4. System Architecture
+To discuss the system design architecture, our solution for both Wall & Object Follower has evolved a lot over time. In the end, we considered a design that utilizes a combination of Finite State Machines, an event checker, flags, and two main controllers (motor and proportional or proportional-derivative controllers). Focusing on Object Follower, the design was meant to be extremely modular in that the function called in `main.c` only contains three sub-functions, that being the event detector function, FSM updater, and a function that runs the motor controller. The purpose of this design is to maintain readability and to keep track of state changes. For example, within the events function, it reads the ADC values from the IR sensors, then it determines what event should be detected, it then stores the corresponding state and returns it. With the updated state, this is passed into the FSM updater, which then changes the state of the object follower's turn direction. The FSM also updates the motor's speed, which is controlled by a "P Controller". This P (or Proportional) Controller, is used to adjust the speed of the wheels based on a setpoint which is initialized at the beginning of the object follower's function. This setpoint is used to measure the error between where the car **should be** (the setpoint) versus where it actually is (`setpoint` - `adc_measure`). So, if it was too close to the object, the car should change states to `BACKWARD` and move back at an appropriate speed rate. If the car is too far from the object, the opposite would happen. This sums up the object follower behavior as being a reactive, state driven design. Comparatively, the wall follower's design is very, very similar. It also has three key functions: an event detector, an FSM updater, and run motor control. The difference here is how the event is detected, additional flags, and additionals changes to the controller (AKA the PD Controller). Starting off, the event that cause the states to change in our FSM is whether or not a wall is detected. The event function sets a flag once. This flag helps to determine if the wall follower has first, found a wall, and second if it needs to perform a "U-turn", essentially rounding the edge of a wall before finding it again. Otherwise, the wall follower stays still, or simply moves forward (depending on if a wall was detected in the initial state). Furthermore, the wall follower FSM function controls the motor's direction and speed adjustments very similar to how object follower works. The two distinct changes in wall follower's FSM is that it has operations that help the car complete the "U-turn", and it also uses a PD (or Proportional-Derivative) Controller. First, the U-turn mechanism is essentially a timed system, where once the car loses both walls (i.e: there are no walls in the front or the right/left of the car), it will move forward at a set speed, then make a sharp left/right after x amount of ticks. The ticks are determined by how fast the car is moving, however. So, if the car is moving slowly, the tick rate has to be slower to avoid collision with the wall. Else, if the car is moving at a fast speed, it has to round the corner fast, thus a shorter tick speed. Finally, the PD Controller. This design is based on the Proportional Controller from Object Follower, but this time it adds a Derivative aspect. The Derivative portion prevents the controller from overshooting. For example, say we have a working P Controller already, and say that the car rounds the corner and prepares for a U-turn. During the time that the car must find the wall, there will be major error readings between where the car **should be** (the setpoint) and where the car actually is. This results in a large error, and so a large correction that causes the car to overshoot during wall finding mode (AKA U-turn) or just after the car finds a wall. In comes Derivative, which essentially tracks the previous error, takes the difference between previous error and the current error, then adds that to the final control output. Problem solved!
 
 ## 4.1 Block Diagram
 ![Block Diagram](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/img/block_diagram.png)
 ## 4.2 Module Decomposition
 
-#### IRSensor.c / IRSensor.h
-This module implements the logic for the median filter function that will be used on our ADC values to reduce noise
+#### IRSensor.c / IRSensor.h 
+This module implements the logic for the median filter function that will be used on our ADC values to reduce noise.
 #### LED_FSM.c / LED_FSM.h
 This module implements the module test functions and logic for the LED_FSM module. This includes writing to the PC terminal when it changes the LED state and also implementing the LED state toggle logic.
 #### Motor_Controller.c / Motor_Controller.h
 This module is initializes the pins for the motor control. The logic for the control is handled in our main.c file.
 #### PID_Controller.c / PID_Controller.h
 This module is responsible for implementing the PID control loop logic. We are only using the proportional control output for our system.
+
 ## 4.3 Call Graph
 ![Call Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/call_graph.png)
+
 ## 4.4 Data Flow Diagram
 ![Data Flow Graph](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step4-system-integration/img/data_flow_graph.png)
+
 ## 4.5 Software Flowchart
 ![Software Flowchart](https://github.com/CSULB-CECS-Embedded-Systems/cecs347-project-2-a-following-robot-cecs347-team-11/blob/step5-final-demo/img/software_flowchart.png)
+
 ---
 
 # 5. Module Implementation & Testing
